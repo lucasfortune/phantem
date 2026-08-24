@@ -201,7 +201,7 @@ def _as_roi(v):
     return roi
 
 
-_WANT_OK = ("real", "labels", "clean", "noisy")
+_WANT_OK = ("real", "labels", "clean", "noisy", "noise")
 
 
 def _as_want(v):

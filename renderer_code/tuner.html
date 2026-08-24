@@ -247,6 +247,7 @@ tr.bad td{background:#2a1616}
         <span class="cap">render</span>
         <button class="tog" id="btClean" aria-pressed="false">clean</button>
         <button class="tog" id="btNoisy" aria-pressed="true">noisy</button>
+        <button class="tog" id="btNoise" aria-pressed="false" title="show only the synthesized noise (noisy − clean) on its own symmetric grey mapping">noise</button>
         <button id="btRender" title="render now (Ctrl+R, or r outside a text field). With live OFF nothing renders automatically — make all your changes, then press this once. Turns amber while changes are pending.">render</button>
       </div>
       <div class="tgrp">
@@ -260,7 +261,7 @@ tr.bad td{background:#2a1616}
         <span class="cap">levels</span>
         <span class="hint mono" id="levV">lev —</span>
         <button class="tog" id="btLock" aria-pressed="false" title="pin the grey mapping so it cannot drift between frames while you drag">lock</button>
-        <button class="tog" id="btLive" aria-pressed="true" title="ON: render continuously while you drag. OFF: fully manual — nothing renders until you press the render button, so you can make several changes and render once.">live</button>
+        <button class="tog" id="btLive" aria-pressed="true" title="ON: render continuously while you drag. OFF: manual for parameter edits — nothing re-renders until you press the render button. Navigation (zoom, pan, z, view) always renders.">live</button>
         <button class="tog" id="btEach" aria-pressed="false" title="give the render panel its OWN grey mapping instead of the real image's. OFF by default: a shared mapping is what makes the side-by-side comparison meaningful. Use it to inspect a low-contrast clean render, which can be nearly blank on the real-derived mapping (class contrast ~1-2 grey against a ~42 grey range).">own levels</button>
       </div>
       <div class="tstatus">
@@ -290,6 +291,7 @@ tr.bad td{background:#2a1616}
       <div class="pview" id="viewR">
         <img id="imgClean" alt="clean">
         <img id="imgNoisy" alt="noisy">
+        <img id="imgNoise" alt="noise">
       </div>
     </div>
   </div>
@@ -385,7 +387,7 @@ const S = {
   zoom: 1, cx: 0, cy: 0,     // shared pan/zoom: screen px per source px + centre in source px
   cfg: null,                 // THE §5 config object, verbatim
   cfgPristine: true,         // true until the user touches a control (allows server defaults)
-  view: { labels: false, labOp: 0.45, noisy: true },
+  view: { labels: false, labOp: 0.45, mode: "noisy" },   // mode: clean | noisy | noise
   levels: null,
   lastRoi: null,             // roi of the currently displayed images
   imgKey: {},                // per image name -> the state key it was rendered for
@@ -399,7 +401,7 @@ const S = {
   gen: 0,                    // bumped on source switch; stale responses are dropped
 };
 
-const IMG = { real: $("imgReal"), labels: $("imgLabels"), clean: $("imgClean"), noisy: $("imgNoisy") };
+const IMG = { real: $("imgReal"), labels: $("imgLabels"), clean: $("imgClean"), noisy: $("imgNoisy"), noise: $("imgNoise") };
 
 /* ------------------------------------------------------- status helpers -------- */
 function setStat(text, cls) { const e = $("stat"); e.textContent = text; e.className = "badge " + (cls || ""); }
@@ -455,7 +457,7 @@ function afterViewChange() {
   const vw = r.width / S.zoom, vh = r.height / S.zoom;
   S.cx = clamp(S.cx, Math.min(vw / 2, W / 2), Math.max(W - vw / 2, W / 2));
   S.cy = clamp(S.cy, Math.min(vh / 2, H / 2), Math.max(H - vh / 2, H / 2));
-  layoutImages(); updateViewReadouts(); schedule();
+  layoutImages(); updateViewReadouts(); schedule({ nav: true });
 }
 
 function updateViewReadouts() {
@@ -537,7 +539,10 @@ function schedule(opts) {
      mean "render on release", which still fired a multi-second re-render after every single
      slider — the workflow it exists for is "make several changes, render once". Only calls
      tagged manual (the render button, metrics "update now", opening a source) pass. */
-  if (!S.liveDrag && !(opts && opts.manual)) {
+  /* NAVIGATION (zoom, pan, z, view mode) always renders, live or not: it does not change
+     the config, only which part of the volume is shown -- a stale panel after a zoom reads
+     as a broken tool. Parameter EDITS stay gated on live/render. */
+  if (!S.liveDrag && !(opts && (opts.manual || opts.nav))) {
     S.pending = true;
     $("btRender").classList.add("pending");
     setStat("pending — press render", "stale");
@@ -554,8 +559,8 @@ function neededImages() {
   // hover readout reverse-maps to a class name. Fetching it only when the overlay is on would
   // make "what class am I pointing at?" work only when you can already see the answer.
   const need = ["real", "labels"];
-  const noisy = S.view.noisy && S.cfg && S.cfg.noise && S.cfg.noise.enabled;
-  need.push(noisy ? "noisy" : "clean");
+  const on = S.cfg && S.cfg.noise && S.cfg.noise.enabled;
+  need.push(on ? S.view.mode : "clean");   // noisy/noise views need the noise enabled
   return need;
 }
 function cfgHash() { return JSON.stringify(S.cfg); }
@@ -635,7 +640,7 @@ function applyResponse(resp, roi, snap, want, wm) {
   // what the returned pixels cover, so it is what the panels must be laid out with.
   if (Array.isArray(resp.roi) && resp.roi.length === 4) roi = resp.roi.map(Number);
   S.lastRoi = roi;
-  for (const name of ["real", "labels", "clean", "noisy"]) {
+  for (const name of ["real", "labels", "clean", "noisy", "noise"]) {
     if (imgs[name]) {
       IMG[name].src = imgs[name].indexOf("data:") === 0 ? imgs[name] : "data:image/png;base64," + imgs[name];
       S.imgKey[name] = keyOf(name, snap);   // the state it was RENDERED with
@@ -665,18 +670,19 @@ function applyResponse(resp, roi, snap, want, wm) {
 function visibleImages() {
   const vis = ["real"];
   if (S.view.labels) vis.push("labels");
-  const noisy = S.view.noisy && S.cfg && S.cfg.noise && S.cfg.noise.enabled;
-  vis.push(noisy ? "noisy" : "clean");
+  const on = S.cfg && S.cfg.noise && S.cfg.noise.enabled;
+  vis.push(on ? S.view.mode : "clean");
   return vis;
 }
 function applyVisibility() {
   const need = visibleImages();
   for (const k in IMG) IMG[k].classList.toggle("show", need.indexOf(k) >= 0 && !!IMG[k].getAttribute("src"));
   IMG.labels.style.opacity = String(S.view.labOp);
-  const showNoisy = need.indexOf("noisy") >= 0;
-  $("hdrRenderTag").textContent = "render · " + (showNoisy ? "noisy" : "clean");
-  $("btClean").setAttribute("aria-pressed", String(!showNoisy));
-  $("btNoisy").setAttribute("aria-pressed", String(showNoisy));
+  const shownMode = need.indexOf("noise") >= 0 ? "noise" : (need.indexOf("noisy") >= 0 ? "noisy" : "clean");
+  $("hdrRenderTag").textContent = "render · " + shownMode;
+  $("btClean").setAttribute("aria-pressed", String(shownMode === "clean"));
+  $("btNoisy").setAttribute("aria-pressed", String(shownMode === "noisy"));
+  $("btNoise").setAttribute("aria-pressed", String(shownMode === "noise"));
   const lv = S.levels;
   $("levV").textContent = lv ? "lev " + fmt(lv.lo, 1) + " → " + fmt(lv.hi, 1) : "lev —";
   $("hdrReal").textContent = S.src ? (S.src.id + "  z=" + S.z) : "—";
@@ -1440,14 +1446,16 @@ function classSection(name, cc, meas, open) {
      only knobs are thickness, contrast, and (optionally) WHICH neighbours trigger it. Zero-sum
      keeps the class mean, exactly like objects and smooth. */
   if (!cc.membrane) cc.membrane = { enabled: false, thickness_nm: 8.0, contrast: -10.0, neighbors: null };
+  if (cc.membrane.enabled) {
   const mb = el("div", "sub");
   const mbh = el("div", "subhdr");
   mbh.appendChild(el("span", "k", "membrane"));
-  const mbc = checkRow("on", () => cc.membrane.enabled, (v) => { cc.membrane.enabled = v; mb.classList.toggle("off", !v); });
-  mbh.appendChild(mbc);
   mbh.appendChild(el("span", "hint", "border band")).style.marginLeft = "auto";
+  const mbsp = el("span", "sp");
+  const mbdel = el("button", "mini", "\u00d7"); mbdel.title = "remove the membrane band";
+  mbdel.addEventListener("click", () => { cc.membrane.enabled = false; touch(); buildSidebar(); schedule({ metrics: S.metricsOn }); });
+  mbsp.appendChild(mbdel); mbh.appendChild(mbsp);
   mb.appendChild(mbh);
-  mb.classList.toggle("off", !cc.membrane.enabled);
   mb.appendChild(sliderRow("t nm", { min: 0.5, max: 60, step: 0.5, dec: 1, title: "band thickness in nm (measured inward from the class boundary)" },
     () => cc.membrane.thickness_nm, (v) => { cc.membrane.thickness_nm = v; }));
   mb.appendChild(sliderRow("contrast", { min: -80, max: 80, step: 0.1, dec: 1, title: "signed grey offset of the band (negative = dark membrane)" },
@@ -1470,6 +1478,7 @@ function classSection(name, cc, meas, open) {
     mb.appendChild(row);
   }
   b.appendChild(mb);
+  }
 
   // object populations -------------------------------------------------------
   cc.objects = cc.objects || [];
@@ -1496,6 +1505,25 @@ function classSection(name, cc, meas, open) {
       if (dd) dd.open = true;
       schedule({ metrics: S.metricsOn });
     });
+    add.appendChild(bt);
+  }
+  {
+    // membrane joins the same add-row: one border band per class, added like a population
+    const has = !!(cc.membrane && cc.membrane.enabled);
+    const bt = el("button", "mini", has ? "membrane \u2713" : "+ membrane");
+    if (has) {
+      bt.disabled = true;
+      bt.classList.add("off");
+      bt.title = "this class already has a membrane band — remove it with \u00d7";
+    } else {
+      bt.addEventListener("click", () => {
+        cc.membrane.enabled = true;
+        touch(); buildSidebar();
+        const dd = $("classes").querySelector('details[data-cls="' + cssEsc(name) + '"]');
+        if (dd) dd.open = true;
+        schedule({ metrics: S.metricsOn });
+      });
+    }
     add.appendChild(bt);
   }
   b.appendChild(add);
@@ -1776,19 +1804,20 @@ function setZ(v, withMetrics) {
   S.z = v;
   $("zRange").value = String(v); $("zNum").value = String(v);
   $("hdrReal").textContent = S.src ? (S.src.id + "  z=" + S.z) : "—";
-  schedule({ metrics: withMetrics && S.metricsOn });
+  schedule({ nav: true, metrics: withMetrics && S.metricsOn });
 }
 $("zRange").addEventListener("input", (e) => setZ(+e.target.value, false));
 $("zNum").addEventListener("input", (e) => setZ(+e.target.value, false));
 // release: setZ may be a no-op (input already moved z), so ask for metrics explicitly
-const zRelease = (e) => { setZ(+e.target.value, false); if (S.metricsOn) schedule({ metrics: true }); };
+const zRelease = (e) => { setZ(+e.target.value, false); if (S.metricsOn) schedule({ nav: true, metrics: true }); };
 $("zRange").addEventListener("change", zRelease);
 $("zNum").addEventListener("change", zRelease);
 
 $("cbLabels").addEventListener("change", (e) => { S.view.labels = e.target.checked; applyVisibility(); schedule(); });
 $("labOp").addEventListener("input", (e) => { S.view.labOp = +e.target.value; $("labOpV").textContent = fmt(S.view.labOp, 2); IMG.labels.style.opacity = String(S.view.labOp); });
-$("btClean").addEventListener("click", () => { S.view.noisy = false; applyVisibility(); schedule(); });
-$("btNoisy").addEventListener("click", () => { S.view.noisy = true; applyVisibility(); schedule(); });
+$("btClean").addEventListener("click", () => { S.view.mode = "clean"; applyVisibility(); schedule({ nav: true }); });
+$("btNoisy").addEventListener("click", () => { S.view.mode = "noisy"; applyVisibility(); schedule({ nav: true }); });
+$("btNoise").addEventListener("click", () => { S.view.mode = "noise"; applyVisibility(); schedule({ nav: true }); });
 $("btLive").addEventListener("click", () => {
   S.liveDrag = !S.liveDrag;
   $("btLive").setAttribute("aria-pressed", String(S.liveDrag));
@@ -1933,7 +1962,7 @@ document.addEventListener("keydown", (ev) => {
   else if (ev.key === "ArrowRight") { setZ(S.z + (ev.shiftKey ? 10 : 1), true); ev.preventDefault(); }
   else if (ev.key === "f") doFit();
   else if (ev.key === "1") doOneToOne();
-  else if (ev.key === "n") { S.view.noisy = !S.view.noisy; applyVisibility(); schedule(); }
+  else if (ev.key === "n") { S.view.mode = { clean: "noisy", noisy: "noise", noise: "clean" }[S.view.mode]; applyVisibility(); schedule({ nav: true }); }
   else if (ev.key === "l") { $("cbLabels").checked = !$("cbLabels").checked; $("cbLabels").dispatchEvent(new Event("change")); }
 });
 

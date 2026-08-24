@@ -2038,6 +2038,15 @@ class Renderer:
                         l1 = l0 + 1.0
                     per_levels[nmk] = dict(lo=l0, hi=l1)
                 images[nmk] = png_b64(to_u8(a[nmk], l0, l1), png_level)
+            elif nmk == "noise":
+                # the synthesized noise alone (noisy - clean), on its OWN symmetric mapping:
+                # a zero-mean field on the real-derived mapping would render as flat grey.
+                res = a["noisy"] - a["clean"]
+                m = float(np.percentile(np.abs(res), 99.5))
+                if not (m > 0):
+                    m = 1.0
+                per_levels["noise"] = dict(lo=-m, hi=m)
+                images["noise"] = png_b64(to_u8(res, -m, m), png_level)
         T["encode"] = (time.perf_counter() - t) * 1e3
 
         metrics = None
