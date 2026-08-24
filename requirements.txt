@@ -1,0 +1,19 @@
+# Core (steps 1-2: rendering + classical T1)
+numpy
+scipy
+scikit-image
+tifffile
+matplotlib
+mrcfile
+
+# BM3D tier (step 2, optional -- ws_t1.py degrades gracefully without it)
+bm3d
+
+# ML tier (step 3). CAREamics pulls in pytorch + pytorch-lightning.
+# On the workstation install torch FIRST with the matching CUDA build, e.g.:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+# then:
+careamics
+
+# Record the resolved versions after install:  pip freeze > installed_versions.txt
+# (ws_t2_careamics.py also writes careamics/torch/cuda versions into ws_t2_scores.json)
