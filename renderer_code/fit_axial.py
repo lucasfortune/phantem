@@ -61,6 +61,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from spectral_noise import spectral_noise as gen                      # noqa: E402
+from spectral_noise import axial_kernel_acf                           # noqa: E402
 
 #: longest lag the ACF is read over (bounded by the stack, pair-count weighted)
 MAX_LAG = 48
@@ -127,7 +128,7 @@ def _joint_fit(r, w, grid=LZ_GRID):
     lags = np.arange(1, len(r) + 1, dtype=float)
     best = None
     for s in grid:
-        g = np.exp(-(lags ** 2) / (4.0 * s * s))
+        g = axial_kernel_acf(lags, s)         # the SAMPLED kernel the generators apply
         X = np.stack([np.ones_like(g), g], 1)
         WX = X * w[:, None]
         try:

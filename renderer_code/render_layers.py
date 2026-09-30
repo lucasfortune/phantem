@@ -2622,6 +2622,26 @@ def _selftest():                                                     # pragma: n
     check("zc2 correlation is SHORT-range (r(3) ~ 0)", abs(r_at[3]) < 0.06,
           f"r(3) {r_at[3]:+.3f}")
 
+    print("[12c] AXIAL KERNEL -- rendered lag-1 r equals the fit's kernel ACF at SHORT lengths")
+    # ⛔ The 12b tolerance (0.10 at lz2 = 0.75) could not see the 2026-09 bug: below lz ~0.75
+    # the sampled kernel's r(1) falls far under exp(-1/(4 lz^2)) (0.128 vs 0.254 at 0.427), and
+    # the fits used the continuous form. The fitters now use `axial_kernel_acf`; this asserts the
+    # renderer realises exactly that function where the two forms differ most.
+    from spectral_noise import axial_kernel_acf
+    for lz2 in (0.43, 0.6, 1.0):
+        c42 = dict(noise=dict(enabled=True, gain=1.0, sd=2.0, seed=11,
+                              params=dict(zc_amp=0.0, zc2_amp=0.9, zc2_lz=lz2)))
+        cs5 = []
+        for z0 in range(12, 60, 4):
+            u0 = rz._noise_plane(c42, z0, (0, 0, Xz, Yz))[0]
+            u1 = rz._noise_plane(c42, z0 + 1, (0, 0, Xz, Yz))[0]
+            cs5.append(float(np.corrcoef(u0.ravel(), u1.ravel())[0, 1]))
+        want_k = 0.81 * float(axial_kernel_acf(1, lz2))
+        check(f"lz2 {lz2}: rendered r(1) matches the kernel ACF",
+              abs(float(np.mean(cs5)) - want_k) < 0.03,
+              f"measured {np.mean(cs5):.3f} vs kernel {want_k:.3f} "
+              f"(continuous form {0.81 * math.exp(-1 / (4 * lz2 * lz2)):.3f})")
+
     print("[13] CONTROL -- the F8 halo check can actually fail (narrow halo -> ROI mismatch)")
     cfgC = copy.deepcopy(cfg)
     cfgC["psf_sigma"] = 3.0

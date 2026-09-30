@@ -51,6 +51,30 @@ TARGETS = {
 
 
 
+def axial_kernel_acf(d, lz, truncate=4.0):
+    """Lag-d autocorrelation of the SAMPLED Gaussian z-kernel both generators actually apply.
+
+    ⛔ **Why this exists, measured (feedback backcheck, 2026-09-29).** The fits used the
+    continuous form exp(-d^2 / (4 lz^2)), but `spectral_noise` (gaussian_filter1d) and
+    `render_layers._zc_plane` both smooth with a Gaussian SAMPLED at integer slices. For lz below
+    ~0.75 the two disagree at d = 1: at the macrophage2 short-range length lz = 0.427 the formula
+    gives 0.254, the kernel 0.128, so the rendered short-range r(1) was half the fitted one. From
+    lz ~0.87 up they agree to < 0.002. Every fit now uses this function, so fit and render agree
+    by construction at any length.
+    """
+    d = np.abs(np.asarray(d, float))
+    lz = float(lz)
+    if lz <= 0:
+        return (d == 0).astype(float)
+    K = max(1, int(np.ceil(truncate * lz)))
+    j = np.arange(-K, K + 1, dtype=float)
+    h = np.exp(-j ** 2 / (2.0 * lz * lz))
+    h /= np.sqrt((h ** 2).sum())
+    full = np.correlate(h, h, mode="full")[2 * K:]           # lags 0..2K
+    di = np.rint(d).astype(int)
+    return np.where(di < full.size, full[np.minimum(di, full.size - 1)], 0.0)
+
+
 def _stripe_field(n, h, w, amp, ax, lz, axis, seed):
     """A BANDING field: constant along one axis, power-law along the other, persistent in z.
 

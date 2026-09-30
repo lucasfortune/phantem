@@ -137,6 +137,58 @@ def _band_power(vol, lag, bands, P=PATCH):
     return out
 
 
+def _fit_axial_ratios(crop, D, p_D, bands):
+    """The v4 axial solve from per-band difference-power lag ratios -> the `zc` dict.
+    Split out of `_fit_robust` (2026-09-29) so the axial term can be re-solved alone; the
+    spectral fit does not depend on it."""
+    import fit_axial as FA
+    # axial: per-band lag ratios -> w(k)^2 g(d); shared-length grid, then the w(k) curve fit
+    lags = [d for d in ZC_LAGS if d <= D // 2]
+    y = np.zeros((len(bands), len(lags)))
+    for j, d in enumerate(lags):
+        p_d = _band_power(crop, d, bands)
+        y[:, j] = np.clip(1.0 - p_d / np.maximum(p_D, 1e-12), 0.0, 1.0)
+    # v4 two-component solve: y(k, d) = A1(k) g1(d) + A2 g2(d), with g1 the slow Gaussian
+    # (the v2/v3 kernel) and g2 a SHORT-range Gaussian with a k-UNIFORM weight A2. Composition
+    # matches the generator's sequential mix: A1 = (1 - a2^2) w(k)^2, A2 = a2^2 (see the v4
+    # note in spectral_noise). A2 < ZC2_MIN falls back to the pure v3 solve (zc2_amp = 0).
+    dv = np.array(lags, float)
+    best = None
+    for lz in np.geomspace(0.5, 20.0, 40):
+        g1 = SN.axial_kernel_acf(dv, lz)      # the SAMPLED kernel the generators apply
+        for lz2 in np.r_[0.0, np.geomspace(0.3, 2.5, 13)]:
+            if lz2 >= lz:
+                continue
+            g2 = SN.axial_kernel_acf(dv, lz2) if lz2 > 0 else np.zeros_like(dv)
+            A2 = 0.0
+            for _ in range(8):
+                A1 = np.clip(((y - A2 * g2) * g1).sum(axis=1)
+                             / max((g1 * g1).sum(), 1e-12), 0.0, 1.0)
+                if lz2 > 0:
+                    A2 = float(np.clip(((y - A1[:, None] * g1[None, :]) * g2).sum()
+                                       / max(len(bands) * (g2 * g2).sum(), 1e-12),
+                                       0.0, ZC2_MAX_A2))
+            sse = float(((y - A1[:, None] * g1[None, :] - A2 * g2[None, :]) ** 2).sum())
+            if best is None or sse < best[0]:
+                best = (sse, float(lz), float(lz2), A1, A2)
+    _, zc_lz, zc2_lz, A1, A2 = best
+    if A2 < ZC2_MIN:
+        zc2 = dict(zc2_amp=0.0, zc2_lz=0.75)
+        w2 = A1
+    else:
+        zc2 = dict(zc2_amp=float(np.sqrt(A2)), zc2_lz=float(zc2_lz))
+        w2 = np.clip(A1 / max(1.0 - A2, 1e-9), 0.0, 1.0)
+    ks = np.array([0.5 * (lo + hi) for lo, hi in bands])
+    wk = FA._fit_wk_curve(ks, np.sqrt(w2))
+    if wk["uniform"]:
+        zc = dict(zc_amp=float(np.clip(wk["amp"], 0, 1)), zc_lz=zc_lz, zc_kc=0.0, zc_m=4.0,
+                  **zc2)
+    else:
+        zc = dict(zc_amp=float(np.clip(wk["amp"], 0, 1)), zc_lz=zc_lz,
+                  zc_kc=float(wk["zc_kc"]), zc_m=float(wk["zc_m"]), **zc2)
+    return zc
+
+
 def _fit_robust(crop, fast):
     """The difference-spectrum fit: static structure cancels EXACTLY, so the region needs no
     cleanliness at all -- only z-extent.
@@ -181,50 +233,7 @@ def _fit_robust(crop, fast):
     prm = SN._unpack(x)
     band = fit_band(diff, prm, seed=7)
 
-    # axial: per-band lag ratios -> w(k)^2 g(d); shared-length grid, then the w(k) curve fit
-    lags = [d for d in ZC_LAGS if d <= D // 2]
-    y = np.zeros((len(bands), len(lags)))
-    for j, d in enumerate(lags):
-        p_d = _band_power(crop, d, bands)
-        y[:, j] = np.clip(1.0 - p_d / np.maximum(p_D, 1e-12), 0.0, 1.0)
-    # v4 two-component solve: y(k, d) = A1(k) g1(d) + A2 g2(d), with g1 the slow Gaussian
-    # (the v2/v3 kernel) and g2 a SHORT-range Gaussian with a k-UNIFORM weight A2. Composition
-    # matches the generator's sequential mix: A1 = (1 - a2^2) w(k)^2, A2 = a2^2 (see the v4
-    # note in spectral_noise). A2 < ZC2_MIN falls back to the pure v3 solve (zc2_amp = 0).
-    dv = np.array(lags, float)
-    best = None
-    for lz in np.geomspace(0.5, 20.0, 40):
-        g1 = np.exp(-dv ** 2 / (4.0 * lz * lz))
-        for lz2 in np.r_[0.0, np.geomspace(0.3, 2.5, 13)]:
-            if lz2 >= lz:
-                continue
-            g2 = np.exp(-dv ** 2 / (4.0 * lz2 * lz2)) if lz2 > 0 else np.zeros_like(dv)
-            A2 = 0.0
-            for _ in range(8):
-                A1 = np.clip(((y - A2 * g2) * g1).sum(axis=1)
-                             / max((g1 * g1).sum(), 1e-12), 0.0, 1.0)
-                if lz2 > 0:
-                    A2 = float(np.clip(((y - A1[:, None] * g1[None, :]) * g2).sum()
-                                       / max(len(bands) * (g2 * g2).sum(), 1e-12),
-                                       0.0, ZC2_MAX_A2))
-            sse = float(((y - A1[:, None] * g1[None, :] - A2 * g2[None, :]) ** 2).sum())
-            if best is None or sse < best[0]:
-                best = (sse, float(lz), float(lz2), A1, A2)
-    _, zc_lz, zc2_lz, A1, A2 = best
-    if A2 < ZC2_MIN:
-        zc2 = dict(zc2_amp=0.0, zc2_lz=0.75)
-        w2 = A1
-    else:
-        zc2 = dict(zc2_amp=float(np.sqrt(A2)), zc2_lz=float(zc2_lz))
-        w2 = np.clip(A1 / max(1.0 - A2, 1e-9), 0.0, 1.0)
-    ks = np.array([0.5 * (lo + hi) for lo, hi in bands])
-    wk = FA._fit_wk_curve(ks, np.sqrt(w2))
-    if wk["uniform"]:
-        zc = dict(zc_amp=float(np.clip(wk["amp"], 0, 1)), zc_lz=zc_lz, zc_kc=0.0, zc_m=4.0,
-                  **zc2)
-    else:
-        zc = dict(zc_amp=float(np.clip(wk["amp"], 0, 1)), zc_lz=zc_lz,
-                  zc_kc=float(wk["zc_kc"]), zc_m=float(wk["zc_m"]), **zc2)
+    zc = _fit_axial_ratios(crop, D, p_D, bands)
     model = dict(params={k: float(v) for k, v in prm.items()},
                  band={k: (float(v) if not isinstance(v, str) else v)
                        for k, v in band.items()
