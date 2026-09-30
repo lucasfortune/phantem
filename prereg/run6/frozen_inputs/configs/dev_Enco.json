@@ -1,0 +1,225 @@
+{
+  "source": "file:23ba0413e090",
+  "measure_on": null,
+  "nm_per_px": 2.638,
+  "psf_sigma": 0.85,
+  "zero_sum": true,
+  "noise": {
+    "enabled": true,
+    "gain": 1,
+    "sd": 29,
+    "params": null,
+    "seed": 1234
+  },
+  "classes": {
+    "1": {
+      "intensity": 155.7917,
+      "smooth": {
+        "enabled": true,
+        "sd": 4.8374,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "2": {
+      "intensity": 84.2202,
+      "smooth": {
+        "enabled": true,
+        "sd": 4.899,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "3": {
+      "intensity": 119.8784,
+      "smooth": {
+        "enabled": true,
+        "sd": 5.6031,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "4": {
+      "intensity": 108.7759,
+      "smooth": {
+        "enabled": true,
+        "sd": 5.7103,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "5": {
+      "intensity": 106.6607,
+      "smooth": {
+        "enabled": true,
+        "sd": 3.9966,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "6": {
+      "intensity": 77.8487,
+      "smooth": {
+        "enabled": true,
+        "sd": 5.0688,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "7": {
+      "intensity": 90.0765,
+      "smooth": {
+        "enabled": true,
+        "sd": 3.9361,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "8": {
+      "intensity": 121.4539,
+      "smooth": {
+        "enabled": true,
+        "sd": 5.3198,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "background": {
+      "intensity": 142.5023,
+      "smooth": {
+        "enabled": true,
+        "sd": 5,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": true,
+        "thickness_nm": 2.5,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": [
+        {
+          "kind": "small",
+          "enabled": true,
+          "coverage": 0.083,
+          "r_nm": [
+            1,
+            4
+          ],
+          "contrast": -52.3,
+          "min_sep_nm": 5.5,
+          "seed": 56224
+        },
+        {
+          "kind": "large",
+          "enabled": true,
+          "coverage": 0.004,
+          "r_nm": [
+            10,
+            18
+          ],
+          "contrast": -58,
+          "min_sep_nm": 30.8,
+          "seed": 56334
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "1": "self",
+    "2": "self",
+    "3": "self",
+    "4": "self",
+    "5": "self",
+    "6": "self",
+    "7": "self",
+    "8": "self",
+    "background": "self"
+  },
+  "roles": {
+    "1": "generic",
+    "2": "generic",
+    "3": "generic",
+    "4": "generic",
+    "5": "generic",
+    "6": "generic",
+    "7": "generic",
+    "8": "generic",
+    "background": "generic"
+  }
+}

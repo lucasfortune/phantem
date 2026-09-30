@@ -1,0 +1,5 @@
+[1] registration perm [0, 2, 1] flips [1, 1, -1] offset [-3, -10, -6] full-res corr 0.199
+[2] gates: drift True (+0.0001, +0.0003) fsc True (+0.001) cons 1.000 bridge 0.917; half A = ODD, ratio 1.295 (pred 1.291)
+  [PASS] registration, gates, half A, ratio, window cut
+  [PASS] sheared reconstruction (true slope 0.06) is stopped: drift slope_x -0.064 ok=False, bridge 0.774
+SELF-TEST PASSED

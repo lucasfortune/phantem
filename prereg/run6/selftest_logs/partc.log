@@ -1,0 +1,8 @@
+10456 real median3 (4s)
+10456 real gauss1 (3s)
+10456 real nlm (14s)
+10456 real bm3d (146s)
+10456 pair: 1 seed(s) scored
+10456 white: 1 seed(s) scored
+  [PASS] 4 denoisers x 3 sides x 2 measures reproduce run 5; CIs bracket the points
+SELF-TEST PASSED

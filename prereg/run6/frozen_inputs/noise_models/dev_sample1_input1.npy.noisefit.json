@@ -1,0 +1,49 @@
+{
+ "params": {
+  "a": 4.0,
+  "kc": 0.04542176018699842,
+  "b": 1.2155189877552923,
+  "B": 1000.0,
+  "theta": 0.05119205029507205,
+  "p": 1.4400744035577777,
+  "white": 1.8039831681982012e-05
+ },
+ "band": {
+  "band_amp": 0.0,
+  "band_ax": -1.0,
+  "band_lz": 6.0,
+  "band_axis": "y"
+ },
+ "zc": {
+  "zc_amp": 0.9249527499479553,
+  "zc_lz": 4.403262884854414,
+  "zc_kc": 0.0,
+  "zc_m": 4.0,
+  "zc2_amp": 0.7044394034825184,
+  "zc2_lz": 1.7557804797049905
+ },
+ "sd": 16.486246971655888,
+ "loss": 0.28153870624143773,
+ "budget": "production",
+ "fitted_from": "sample1_input1.npy",
+ "fit_seconds": 922.4,
+ "crop_shape": [
+  100,
+  192,
+  192
+ ],
+ "mode": "robust",
+ "zc_state": "diff-ratio",
+ "c1": {
+  "static_ratio": 1.666,
+  "skew": 0.0257,
+  "exkurt": 0.0506,
+  "warnings": [],
+  "clean": true,
+  "mode": "robust",
+  "note": "difference-spectrum fit: static structure cancels exactly, so the static/moment numbers describe the REGION's structure load, not a fit contamination; `clean` reflects only the plateau/extent checks"
+ },
+ "cached": false,
+ "lag_D": 32,
+ "plateau_max": 0.059
+}

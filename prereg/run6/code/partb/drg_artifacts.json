@@ -1,0 +1,568 @@
+{
+ "36185": {
+  "run_name": "Position_15",
+  "dataset": 10513,
+  "frames": [
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_001_0.00_20250206_213933_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 0,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_002_3.00_20250206_214034_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 1,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_003_-3.00_20250206_214147_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 2,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_004_-6.00_20250206_214241_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 3,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_005_6.00_20250206_214343_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 4,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_006_9.00_20250206_214437_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 5,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_007_-9.00_20250206_214541_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 6,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_008_-12.00_20250206_214634_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 7,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_009_12.00_20250206_214737_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 8,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_010_15.00_20250206_214829_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 9,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_011_-15.00_20250206_214935_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 10,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_012_-18.00_20250206_215029_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 11,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_013_18.00_20250206_215143_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 12,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_014_21.00_20250206_215235_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 13,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_015_-21.00_20250206_215340_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 14,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_016_-24.00_20250206_215436_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 15,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_017_24.00_20250206_215550_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 16,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_018_27.00_20250206_215642_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 17,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_019_-27.00_20250206_215748_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 18,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_020_-30.00_20250206_215841_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 19,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_021_30.00_20250206_215958_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 20,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_022_33.00_20250206_220050_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 21,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_023_-33.00_20250206_220156_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 22,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_024_-36.00_20250206_220300_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 23,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_025_36.00_20250206_220415_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 24,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_026_39.00_20250206_220509_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 25,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_027_-39.00_20250206_220615_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 26,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_028_-42.00_20250206_220719_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 27,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_029_42.00_20250206_220834_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 28,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_030_45.00_20250206_220935_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 29,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_031_-45.00_20250206_221044_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 30,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_032_-48.00_20250206_221147_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 31,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_033_48.00_20250206_221301_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 32,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_034_51.00_20250206_221351_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 33,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15_035_-51.00_20250206_221506_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 34,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   }
+  ],
+  "mdoc": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Frames/Position_15.mdoc",
+  "rawtlt": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/TiltSeries/100/Position_15.rawtlt",
+  "deposited_tomogram": {
+   "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_15/Reconstructions/VoxelSpacing20.579/Tomograms/100/Position_15.mrc",
+   "size": 1048577024,
+   "voxel_A": 20.579,
+   "shape_xyz": [
+    1024,
+    1024,
+    250
+   ],
+   "reconstruction": "WBP (IMOD)",
+   "ctf_corrected": true,
+   "alignment": "FIDUCIAL"
+  },
+  "tiltseries": {
+   "pixel_A": 5.145,
+   "kv": 200.0,
+   "cs_mm": 2.7,
+   "tilt_axis": -89.29,
+   "tilt_min": -51.0,
+   "tilt_max": 51.0,
+   "tilt_step": 3.0,
+   "scheme": "dose-symmetric",
+   "total_flux": 150.0,
+   "size": [
+    4096,
+    4096,
+    35
+   ]
+  },
+  "alignment_files_deposited": false
+ },
+ "36176": {
+  "run_name": "Position_01",
+  "dataset": 10513,
+  "frames": [
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_001_0.00_20250206_083610_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 0,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_002_3.00_20250206_083711_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 1,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_003_-3.00_20250206_083822_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 2,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_004_-6.00_20250206_083914_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 3,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_005_6.00_20250206_084015_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 4,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_006_9.00_20250206_084109_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 5,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_007_-9.00_20250206_084212_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 6,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_008_-12.00_20250206_084304_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 7,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_009_12.00_20250206_084406_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 8,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_010_15.00_20250206_084458_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 9,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_011_-15.00_20250206_084603_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 10,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_012_-18.00_20250206_084655_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 11,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_013_18.00_20250206_084758_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 12,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_014_21.00_20250206_084849_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 13,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_015_-21.00_20250206_084953_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 14,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_016_-24.00_20250206_085045_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 15,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_017_24.00_20250206_085150_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 16,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_018_27.00_20250206_085241_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 17,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_019_-27.00_20250206_085345_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 18,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_020_-30.00_20250206_085437_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 19,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_021_30.00_20250206_085550_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 20,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_022_33.00_20250206_085643_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 21,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_023_-33.00_20250206_085747_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 22,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_024_-36.00_20250206_085838_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 23,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_025_36.00_20250206_085942_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 24,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_026_39.00_20250206_090042_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 25,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_027_-39.00_20250206_090148_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 26,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_028_-42.00_20250206_090239_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 27,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_029_42.00_20250206_090343_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 28,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_030_45.00_20250206_090451_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 29,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_031_-45.00_20250206_090611_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 30,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_032_-48.00_20250206_090704_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 31,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_033_48.00_20250206_090808_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 32,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_034_51.00_20250206_090922_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 33,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   },
+   {
+    "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01_035_-51.00_20250206_091025_Fractions.mrc",
+    "size": 167780352,
+    "acquisition_order": 34,
+    "exposure_dose": 4.285989000000001,
+    "gain_corrected": true
+   }
+  ],
+  "mdoc": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Frames/Position_01.mdoc",
+  "rawtlt": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/TiltSeries/100/Position_01.rawtlt",
+  "deposited_tomogram": {
+   "url": "https://files.cryoetdataportal.cziscience.com/10513/Position_01/Reconstructions/VoxelSpacing20.579/Tomograms/100/Position_01.mrc",
+   "size": 1048577024,
+   "voxel_A": 20.579,
+   "shape_xyz": [
+    1024,
+    1024,
+    250
+   ],
+   "reconstruction": "WBP (IMOD)",
+   "ctf_corrected": true,
+   "alignment": "FIDUCIAL"
+  },
+  "tiltseries": {
+   "pixel_A": 5.145,
+   "kv": 200.0,
+   "cs_mm": 2.7,
+   "tilt_axis": -89.29,
+   "tilt_min": -51.0,
+   "tilt_max": 51.0,
+   "tilt_step": 3.0,
+   "scheme": "dose-symmetric",
+   "total_flux": 150.0,
+   "size": [
+    4096,
+    4096,
+    35
+   ]
+  },
+  "alignment_files_deposited": false
+ }
+}

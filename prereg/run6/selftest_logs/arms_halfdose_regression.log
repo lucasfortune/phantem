@@ -1,0 +1,7 @@
+== 10456 half-dose regression
+10456 pair: (100, 399, 399) {}
+10456 white: (100, 399, 399) {}
+pair vs run5 noisy_hd bit-identical: True max|d| 0.0
+white vs run5 white_hd bit-identical: True max|d| 0.0
+clean bit-identical: True
+

@@ -1,0 +1,140 @@
+{
+  "source": "file:bb3cc4ed8ea0",
+  "measure_on": null,
+  "nm_per_px": 1.348,
+  "psf_sigma": 0.85,
+  "zero_sum": true,
+  "noise": {
+    "enabled": true,
+    "gain": 1,
+    "sd": 41.05,
+    "params": null,
+    "seed": 1234
+  },
+  "classes": {
+    "1": {
+      "intensity": 123.6307,
+      "smooth": {
+        "enabled": true,
+        "sd": 6.3891,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": true,
+        "thickness_nm": 3.5,
+        "contrast": -37.9,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "2": {
+      "intensity": 112.3377,
+      "smooth": {
+        "enabled": true,
+        "sd": 6.1055,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": true,
+        "thickness_nm": 2.5,
+        "contrast": -41.1,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "3": {
+      "intensity": 120.1913,
+      "smooth": {
+        "enabled": true,
+        "sd": 6.5295,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "4": {
+      "intensity": 123.885,
+      "smooth": {
+        "enabled": true,
+        "sd": 6.7035,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "5": {
+      "intensity": 125.1199,
+      "smooth": {
+        "enabled": true,
+        "sd": 5.9399,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    },
+    "background": {
+      "intensity": 130.1334,
+      "smooth": {
+        "enabled": true,
+        "sd": 6.2119,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "membrane": {
+        "enabled": false,
+        "thickness_nm": 8,
+        "contrast": -10,
+        "neighbors": null
+      },
+      "objects": []
+    }
+  },
+  "provenance": {
+    "1": "self",
+    "2": "self",
+    "3": "self",
+    "4": "self",
+    "5": "self",
+    "background": "self"
+  },
+  "roles": {
+    "1": "generic",
+    "2": "generic",
+    "3": "generic",
+    "4": "generic",
+    "5": "generic",
+    "background": "generic"
+  }
+}

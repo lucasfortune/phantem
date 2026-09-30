@@ -1,0 +1,61 @@
+{
+ "params": {
+  "a": 0.6554280883697371,
+  "kc": 0.0199526231496888,
+  "b": 0.5561661534069594,
+  "B": 0.4692483088259481,
+  "theta": 18.489417985863625,
+  "p": 1.060066148406549,
+  "white": 0.005600113710199606
+ },
+ "band": {
+  "band_amp": 0.0811767578125,
+  "band_ax": -1.0,
+  "band_lz": 8.224189627382954,
+  "band_axis": "y"
+ },
+ "zc": {
+  "zc_amp": 0.8706946211282807,
+  "zc_lz": 4.840085972626638,
+  "zc_kc": 0.2006,
+  "zc_m": 4.0,
+  "zc2_amp": 0.6078378076150092,
+  "zc2_lz": 0.5097132734541368
+ },
+ "sd": 1.5455260985415216,
+ "loss": 0.01208019080211621,
+ "budget": "production",
+ "fitted_from": "sample5_input1.npy",
+ "fit_seconds": 714.1,
+ "crop_shape": [
+  100,
+  200,
+  200
+ ],
+ "mode": "robust",
+ "zc_state": "diff-ratio",
+ "c1": {
+  "static_ratio": 1.334,
+  "skew": -0.04,
+  "exkurt": 0.0269,
+  "warnings": [],
+  "clean": true,
+  "mode": "robust",
+  "note": "difference-spectrum fit: static structure cancels exactly, so the static/moment numbers describe the REGION's structure load, not a fit contamination; `clean` reflects only the plateau/extent checks"
+ },
+ "cached": false,
+ "lag_D": 32,
+ "plateau_max": 0.031,
+ "zc_refit": {
+  "date": "2026-09-29",
+  "reason": "axial kernel fix: fitter now uses the sampled-kernel ACF (spectral_noise.axial_kernel_acf) that the generators realise; spectral/banding/sd unchanged",
+  "previous_zc": {
+   "zc_amp": 0.8975827725204424,
+   "zc_lz": 4.840085972626638,
+   "zc_kc": 0.2006,
+   "zc_m": 4.0,
+   "zc2_amp": 0.6345092604289841,
+   "zc2_lz": 0.4271604614980206
+  }
+ }
+}

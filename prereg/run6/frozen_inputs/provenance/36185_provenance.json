@@ -1,0 +1,59 @@
+{
+ "run": 36185,
+ "dataset": 10513,
+ "tomogram_id": 61796,
+ "voxel_A": 20.579,
+ "window_zyx": [
+  [
+   91,
+   191
+  ],
+  [
+   156,
+   556
+  ],
+  [
+   328,
+   728
+  ]
+ ],
+ "window_rule": "select_windows_cz.py",
+ "labels": {
+  "derived_by": "derive_labels_cz.py (rule)",
+  "manual_correction": "Lucas, window only, before any scoring",
+  "fraction_changed": 0.0314,
+  "classes": {
+   "0": "extracellular ice",
+   "1": "plasma membrane",
+   "2": "cytoplasm",
+   "3": "ER membrane",
+   "4": "ER lumen",
+   "5": "MVB membrane",
+   "6": "MVB lumen",
+   "7": "MVB internal vesicle",
+   "8": "vesicle membrane",
+   "9": "vesicle lumen",
+   "10": "mito outer membrane",
+   "11": "mito inner membrane",
+   "12": "mito lumen",
+   "13": "microtubule"
+  }
+ },
+ "noise_crop": {
+  "run": 36185,
+  "z": [
+   91,
+   191
+  ],
+  "y": [
+   610,
+   890
+  ],
+  "x": [
+   330,
+   690
+  ],
+  "label0_fraction": 1.0,
+  "rule": "extracellular ice inside the grid hole, same z-range as the evaluation window, chosen from labels + image overview"
+ }
+}

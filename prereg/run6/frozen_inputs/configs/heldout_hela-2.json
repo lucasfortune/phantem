@@ -1,0 +1,458 @@
+{
+ "source": "file:4e8d3d79ab7b",
+ "measure_on": null,
+ "nm_per_px": 4,
+ "psf_sigma": 0.85,
+ "zero_sum": true,
+ "noise": {
+  "enabled": true,
+  "gain": 1,
+  "sd": 5.2962,
+  "params": null,
+  "seed": 1234
+ },
+ "classes": {
+  "1": {
+   "intensity": 161.8581,
+   "smooth": {
+    "enabled": true,
+    "sd": 0.7406,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "2": {
+   "intensity": 148.5506,
+   "smooth": {
+    "enabled": true,
+    "sd": 0.7575,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "3": {
+   "intensity": 144.6267,
+   "smooth": {
+    "enabled": true,
+    "sd": 2.68,
+    "a": -2.08,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": true,
+    "thickness_nm": 2,
+    "contrast": -10,
+    "neighbors": [
+     "4"
+    ]
+   },
+   "objects": [
+    {
+     "kind": "small",
+     "enabled": true,
+     "coverage": 0.015,
+     "r_nm": [
+      6,
+      10
+     ],
+     "contrast": -35.2,
+     "min_sep_nm": 0,
+     "seed": 58623
+    },
+    {
+     "kind": "large",
+     "enabled": true,
+     "coverage": 0.04,
+     "r_nm": [
+      4,
+      18
+     ],
+     "contrast": -16.3,
+     "min_sep_nm": 0,
+     "seed": 40657
+    }
+   ]
+  },
+  "4": {
+   "intensity": 160.5675,
+   "smooth": {
+    "enabled": true,
+    "sd": 4.03,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": true,
+    "thickness_nm": 8,
+    "contrast": -24.2,
+    "neighbors": null
+   },
+   "objects": [
+    {
+     "kind": "small",
+     "enabled": true,
+     "coverage": 0.07,
+     "r_nm": [
+      8,
+      12
+     ],
+     "contrast": -22.6,
+     "min_sep_nm": 0,
+     "seed": 14550
+    }
+   ]
+  },
+  "5": {
+   "intensity": 136.4922,
+   "smooth": {
+    "enabled": true,
+    "sd": 1.4678,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "8": {
+   "intensity": 150.2231,
+   "smooth": {
+    "enabled": true,
+    "sd": 0.8544,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "9": {
+   "intensity": 149.394,
+   "smooth": {
+    "enabled": true,
+    "sd": 0.682,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "10": {
+   "intensity": 147.4222,
+   "smooth": {
+    "enabled": true,
+    "sd": 0.595,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "11": {
+   "intensity": 155.4565,
+   "smooth": {
+    "enabled": true,
+    "sd": 1.339,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "12": {
+   "intensity": 147.0653,
+   "smooth": {
+    "enabled": true,
+    "sd": 0.5461,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "13": {
+   "intensity": 139.0385,
+   "smooth": {
+    "enabled": true,
+    "sd": 0.5253,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "16": {
+   "intensity": 144.9501,
+   "smooth": {
+    "enabled": true,
+    "sd": 1.2042,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "17": {
+   "intensity": 150.8173,
+   "smooth": {
+    "enabled": true,
+    "sd": 2.46,
+    "a": -2.17,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": true,
+    "thickness_nm": 8,
+    "contrast": -18.2,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "18": {
+   "intensity": 148.7321,
+   "smooth": {
+    "enabled": true,
+    "sd": 0.889,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "19": {
+   "intensity": 154.3271,
+   "smooth": {
+    "enabled": true,
+    "sd": 1.3332,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "30": {
+   "intensity": 157.1129,
+   "smooth": {
+    "enabled": true,
+    "sd": 0.7983,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "35": {
+   "intensity": 160.1467,
+   "smooth": {
+    "enabled": true,
+    "sd": 4.03,
+    "a": -1.99,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": [
+    {
+     "kind": "small",
+     "enabled": true,
+     "coverage": 0.03,
+     "r_nm": [
+      8,
+      13
+     ],
+     "contrast": -41.5,
+     "min_sep_nm": 0,
+     "seed": 69332
+    },
+    {
+     "kind": "large",
+     "enabled": true,
+     "coverage": 0.04,
+     "r_nm": [
+      8,
+      12
+     ],
+     "contrast": -20.8,
+     "min_sep_nm": 0,
+     "seed": 14966
+    }
+   ]
+  },
+  "36": {
+   "intensity": 159.1062,
+   "smooth": {
+    "enabled": true,
+    "sd": 0.6497,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 8,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  }
+ },
+ "provenance": {
+  "1": "self",
+  "2": "self",
+  "3": "self",
+  "4": "self",
+  "5": "self",
+  "8": "self",
+  "9": "self",
+  "10": "self",
+  "11": "self",
+  "12": "self",
+  "13": "self",
+  "16": "self",
+  "17": "self",
+  "18": "self",
+  "19": "self",
+  "30": "self",
+  "35": "self",
+  "36": "self",
+  "frozen": {
+   "date": "2026-09-29",
+   "from_config": "renderer_code/configs/hela-2_sample_config_v1.json (tuned by Lucas, blind to behavioral scores)",
+   "noise_sd_rule": "floor-matched (0.2-0.5 cyc/px) against held_out_fibsem/tomogram.tif, noise_fit.floor_matched_sd",
+   "floor_match": {
+    "sd": 5.2962,
+    "target_floor": 57052.86452030807,
+    "unit_floor": 2033.9894585677303,
+    "lag": 32
+   },
+   "tuning_sd": 4.864626733045529,
+   "tuning_effort": "about 10 min noise fitting + about 10 min manual tuning until all workbench checks passed and the render looked right (Lucas, 2026-09-29)"
+  }
+ },
+ "roles": {
+  "1": "generic",
+  "2": "generic",
+  "3": "generic",
+  "4": "generic",
+  "5": "generic",
+  "8": "generic",
+  "9": "generic",
+  "10": "generic",
+  "11": "generic",
+  "12": "generic",
+  "13": "generic",
+  "16": "generic",
+  "17": "generic",
+  "18": "generic",
+  "19": "generic",
+  "30": "generic",
+  "35": "generic",
+  "36": "generic"
+ }
+}

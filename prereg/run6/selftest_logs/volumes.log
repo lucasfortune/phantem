@@ -1,0 +1,11 @@
+  [PASS] macrophage2  COSEM-macrophage-2  dev      fibsem swap_in ['jurkat1'] swap_x ['Brno'] axis vertical 
+  [PASS] Brno         CZ-C.rein           dev      cryoet swap_in ['S.pombe'] swap_x ['macrophage2'] axis vertical 
+  [PASS] jurkat1      COSEM-jurkat-1      dev      fibsem swap_in ['macrophage2'] swap_x ['S.pombe'] axis vertical 
+  [PASS] C.eleg       CZ-C.eleg           dev      cryoet swap_in ['Enco'] swap_x ['macrophage2'] axis vertical 
+  [PASS] Enco         CZ-E.hellem         dev      cryoet swap_in ['C.eleg'] swap_x ['jurkat1'] axis vertical 
+  [PASS] S.pombe      CZ-S.pombe          dev      cryoet swap_in ['Brno'] swap_x ['jurkat1'] axis vertical 
+  [PASS] 10456        CZ-HEK293T          held_out cryoet swap_in ['Brno', 'C.eleg', 'Enco', 'S.pombe'] swap_x ['macrophage2'] axis vertical 
+  [PASS] hela-2       COSEM-hela-2        held_out fibsem swap_in ['macrophage2', 'jurkat1'] swap_x ['Brno'] axis vertical 
+  [PASS] 36185        CZ-DRG-1            held_out cryoet swap_in ['Brno', 'C.eleg', 'Enco', 'S.pombe'] swap_x ['macrophage2'] axis vertical 
+  [PASS] 36176        CZ-DRG-2            held_out cryoet swap_in ['Brno', 'C.eleg', 'Enco', 'S.pombe'] swap_x ['macrophage2'] axis vertical 
+SELF-TEST PASSED

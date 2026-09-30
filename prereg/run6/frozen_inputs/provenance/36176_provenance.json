@@ -1,0 +1,64 @@
+{
+ "run": 36176,
+ "dataset": 10513,
+ "tomogram_id": 61787,
+ "voxel_A": 20.579,
+ "window_zyx": [
+  [
+   82,
+   182
+  ],
+  [
+   292,
+   692
+  ],
+  [
+   456,
+   856
+  ]
+ ],
+ "window_rule": "select_windows_cz.py",
+ "labels": {
+  "derived_by": "derive_labels_cz.py (rule)",
+  "manual_correction": "Lucas, window only, before any scoring",
+  "fraction_changed": 0.0074,
+  "classes": {
+   "0": "extracellular ice",
+   "1": "plasma membrane",
+   "2": "cytoplasm",
+   "3": "ER membrane",
+   "4": "ER lumen",
+   "5": "MVB membrane",
+   "6": "MVB lumen",
+   "7": "MVB internal vesicle",
+   "8": "vesicle membrane",
+   "9": "vesicle lumen",
+   "10": "mito outer membrane",
+   "11": "mito inner membrane",
+   "12": "mito lumen",
+   "13": "microtubule"
+  }
+ },
+ "noise_crop": {
+  "run": 36176,
+  "z": [
+   150,
+   250
+  ],
+  "y": [
+   760,
+   1024
+  ],
+  "x": [
+   0,
+   264
+  ],
+  "selected_by": "Lucas (visual inspection of the full tomogram)",
+  "checks": {
+   "label0_fraction": 1.0,
+   "plateau_max": 0.066,
+   "plateau_tolerance": 0.1
+  },
+  "history": "first crop (top band y40-220 x560-960, z82-182) failed the fitter plateau precondition (0.285); all ice regions at the window z-range failed (0.10-0.54); rule clarified 2026-09-29: the noise crop must pass the fitter precondition (plateau <= 0.10) and purity; it need not share the window z-range"
+ }
+}

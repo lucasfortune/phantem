@@ -1,0 +1,305 @@
+{
+ "source": "file:f3c62650fdfc",
+ "measure_on": null,
+ "nm_per_px": 2.0579,
+ "psf_sigma": 0.85,
+ "zero_sum": true,
+ "noise": {
+  "enabled": true,
+  "gain": 1,
+  "sd": 52.9439,
+  "params": null,
+  "seed": 1234
+ },
+ "classes": {
+  "1": {
+   "intensity": -13.5167,
+   "smooth": {
+    "enabled": true,
+    "sd": 5.5065,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": true,
+    "thickness_nm": 3.3440875,
+    "contrast": -80,
+    "neighbors": [
+     "2"
+    ]
+   },
+   "objects": []
+  },
+  "2": {
+   "intensity": -0.8497,
+   "smooth": {
+    "enabled": true,
+    "sd": 5,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 4.1158,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": [
+    {
+     "kind": "small",
+     "enabled": true,
+     "coverage": 0.015,
+     "r_nm": [
+      2.0579,
+      4.1158
+     ],
+     "contrast": -60,
+     "min_sep_nm": 0.0,
+     "seed": 74842
+    }
+   ]
+  },
+  "3": {
+   "intensity": -21.5193,
+   "smooth": {
+    "enabled": true,
+    "sd": 2.1505,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": true,
+    "thickness_nm": 3.8585625,
+    "contrast": -43.4,
+    "neighbors": [
+     "2"
+    ]
+   },
+   "objects": []
+  },
+  "4": {
+   "intensity": 1.6806,
+   "smooth": {
+    "enabled": true,
+    "sd": 4.1,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 4.1158,
+    "contrast": -78.2,
+    "neighbors": [
+     "3"
+    ]
+   },
+   "objects": []
+  },
+  "5": {
+   "intensity": -14.348693114627315,
+   "smooth": {
+    "enabled": true,
+    "sd": 1.8096,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": true,
+    "thickness_nm": 5.659225,
+    "contrast": -75.8,
+    "neighbors": [
+     "6"
+    ]
+   },
+   "objects": []
+  },
+  "6": {
+   "intensity": 1.2548,
+   "smooth": {
+    "enabled": true,
+    "sd": 0,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 4.1158,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": [
+    {
+     "kind": "large",
+     "enabled": true,
+     "coverage": 0.04,
+     "r_nm": [
+      15.43425,
+      20.579
+     ],
+     "contrast": -25.3,
+     "min_sep_nm": 0.0,
+     "seed": 83686
+    }
+   ]
+  },
+  "7": {
+   "intensity": -13.1496,
+   "smooth": {
+    "enabled": true,
+    "sd": 0,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 4.1158,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "8": {
+   "intensity": -16.3067,
+   "smooth": {
+    "enabled": true,
+    "sd": 3.3411,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": true,
+    "thickness_nm": 4.1158,
+    "contrast": -62.6,
+    "neighbors": [
+     "2",
+     "9"
+    ]
+   },
+   "objects": []
+  },
+  "9": {
+   "intensity": 2.6093,
+   "smooth": {
+    "enabled": true,
+    "sd": 2.8073,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 4.1158,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "13": {
+   "intensity": -2.9351,
+   "smooth": {
+    "enabled": true,
+    "sd": 4.9547,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": true,
+    "thickness_nm": 2.572375,
+    "contrast": -80,
+    "neighbors": null
+   },
+   "objects": []
+  },
+  "background": {
+   "intensity": 8.3322,
+   "smooth": {
+    "enabled": true,
+    "sd": 0,
+    "a": -2,
+    "kc": 0.5,
+    "b": 2,
+    "seed": 11
+   },
+   "membrane": {
+    "enabled": false,
+    "thickness_nm": 4.1158,
+    "contrast": -10,
+    "neighbors": null
+   },
+   "objects": [
+    {
+     "kind": "small",
+     "enabled": true,
+     "coverage": 0.015,
+     "r_nm": [
+      2.0579,
+      4.1158
+     ],
+     "contrast": -60,
+     "min_sep_nm": 0.0,
+     "seed": 65540
+    }
+   ]
+  }
+ },
+ "provenance": {
+  "1": "self",
+  "2": "self",
+  "3": "self",
+  "4": "self",
+  "5": "self",
+  "6": "self",
+  "7": "self",
+  "8": "self",
+  "9": "self",
+  "13": "self",
+  "background": "self",
+  "frozen": {
+   "date": "2026-09-29",
+   "from_config": "renderer_code/configs/36185_sample_config_v1.json (tuned by Lucas, blind to behavioral scores)",
+   "noise_sd_rule": "floor-matched (0.2-0.5 cyc/px) against held_out_cz/36185/tomogram.tif, noise_fit.floor_matched_sd",
+   "floor_match": {
+    "sd": 52.9439,
+    "target_floor": 7208951.372615674,
+    "unit_floor": 2571.8146325973908,
+    "lag": 32
+   },
+   "tuning_sd": "auto",
+   "input_checks": "workbench alignment test M flagged x -1.6 (depth 0.86%, rule-derived labels 0.27%); per-structure sweeps show deposited organelle membranes and plasma membrane aligned (0,0); the flag comes from the DERIVED ice/cytoplasm boundary (footprint prism + manual edits), not a registration offset; labels NOT shifted. Microtubule masks best-match at +2..+3 px by darkness metric (ambiguous for hollow tubes, ~1% of window), not corrected.",
+   "nm_per_px_fix": "workbench saved the default 4 nm/px; true voxel 2.0579 nm. All nm-valued fields rescaled by 2.0579/4 so the render is pixel-identical to the tuned one (verified on z 10/50/90).",
+   "tuning_effort": "about 10 min manual tuning in the workbench (Lucas, 2026-09-29); noise fit automatic"
+  }
+ },
+ "roles": {
+  "1": "generic",
+  "2": "generic",
+  "3": "generic",
+  "4": "generic",
+  "5": "generic",
+  "6": "generic",
+  "7": "generic",
+  "8": "generic",
+  "9": "generic",
+  "13": "generic",
+  "background": "generic"
+ }
+}

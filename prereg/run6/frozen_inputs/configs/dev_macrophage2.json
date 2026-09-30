@@ -1,0 +1,227 @@
+{
+  "source": "file:5d46cfb8ab02",
+  "measure_on": null,
+  "nm_per_px": 4,
+  "psf_sigma": 0.85,
+  "zero_sum": true,
+  "noise": {
+    "enabled": true,
+    "gain": 1,
+    "sd": "auto",
+    "params": null,
+    "seed": 1234
+  },
+  "classes": {
+    "1": {
+      "intensity": 226.5998,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.35,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "2": {
+      "intensity": 223.6241,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.2295,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "8": {
+      "intensity": 225.827,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.1523,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "9": {
+      "intensity": 225.3284,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.1615,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "10": {
+      "intensity": 225.2337,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.1976,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "11": {
+      "intensity": 226.9736,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.0539,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "12": {
+      "intensity": 223.7401,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.1986,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "13": {
+      "intensity": 220.751,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.25,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "16": {
+      "intensity": 225.8232,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.2174,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "17": {
+      "intensity": 229.1453,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.2257,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "18": {
+      "intensity": 223.8427,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.1615,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "19": {
+      "intensity": 224.3605,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.2451,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": []
+    },
+    "35": {
+      "intensity": 228.8894,
+      "smooth": {
+        "enabled": true,
+        "sd": 0.62,
+        "a": -2,
+        "kc": 0.5,
+        "b": 2,
+        "seed": 11
+      },
+      "objects": [
+        {
+          "kind": "small",
+          "enabled": true,
+          "coverage": 0.026,
+          "r_nm": [
+            4,
+            10
+          ],
+          "contrast": -10,
+          "min_sep_nm": 0,
+          "seed": 85536
+        },
+        {
+          "kind": "large",
+          "enabled": true,
+          "coverage": 0.07,
+          "r_nm": [
+            15,
+            30
+          ],
+          "contrast": -3.2,
+          "min_sep_nm": 0,
+          "seed": 62867
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "1": "self",
+    "2": "self",
+    "8": "self",
+    "9": "self",
+    "10": "self",
+    "11": "self",
+    "12": "self",
+    "13": "self",
+    "16": "self",
+    "17": "self",
+    "18": "self",
+    "19": "self",
+    "35": "self"
+  },
+  "roles": {
+    "1": "generic",
+    "2": "generic",
+    "8": "generic",
+    "9": "generic",
+    "10": "generic",
+    "11": "generic",
+    "12": "generic",
+    "13": "generic",
+    "16": "generic",
+    "17": "generic",
+    "18": "generic",
+    "19": "generic",
+    "35": "generic"
+  }
+}

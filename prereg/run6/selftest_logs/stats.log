@@ -1,0 +1,25 @@
+[1] development T3 on the run-2 ranking cache vs the earlier re-analysis
+  [PASS] pair concordant /180: 158 (reference 158)
+  [PASS] white concordant /180: 114 (reference 114)
+  [PASS] mean tau pair: 0.7556 (reference 0.756)
+  [PASS] mean tau white: 0.2667 (reference 0.267)
+  [PASS] Wilcoxon pair > white: 2.304e-05 (reference 2.3e-05)
+  [PASS] sign test pair > white: 2.861e-06 (reference 2.9e-06)
+  [PASS] sign test + / - / ties: 2217 (reference 2217)
+  [PASS] volume sign test (6/6): 0.01562 (reference 0.01562)
+  [PASS] bootstrap pair rate lo: 0.8444 (reference 0.84)
+  [PASS] bootstrap pair rate hi: 0.9167 (reference 0.92)
+  [PASS] Wilcoxon pair > v1: 0.09682 (reference 0.097)
+[2] held-out tau on run5_partC_results.json vs the earlier re-analysis
+  [PASS] pair tau = run 5 file: 0.6667 (reference 0.6667)
+  [PASS] pair tau: 0.6667 (reference 0.6667)
+  [PASS] pair exact one-sided p: 0.08333 (reference 0.083)
+  [PASS] permutations: 720 (reference 720)
+  [PASS] white tau = run 5 file: -0.7143 (reference -0.7143)
+  [PASS] white tau: -0.7143 (reference -0.714)
+  [PASS] white exact lower-tail p: 0.04167 (reference 0.042)
+  [PASS] permutations: 720 (reference 720)
+[3] pooled stratified permutation: one volume = the single-volume null; two copies tighter
+  [PASS] pooled(1 vol) p = exact P(S >= S_obs): 0.08333 (reference 0.08333)
+  [PASS] two identical volumes: p 0.0150 < 0.0833, pooled tau unchanged 0.667 (tau-based p for one volume 0.0833)
+SELF-TEST PASSED
