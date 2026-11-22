@@ -1,0 +1,2268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhantEM</title>
+<style>
+:root{
+  --bg:#0e1013; --bg2:#15181d; --bg3:#1c2027; --line:#2a3038; --line2:#3a424e;
+  --fg:#d6dce4; --fg2:#8d97a5; --fg3:#5d6774;
+  --acc:#4fa3ff; --acc2:#ffb347; --ok:#4bd07a; --warn:#ffb020; --bad:#ff5d5d;
+  --mono:"JetBrains Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font:12px/1.35 var(--ui);
+  overflow:hidden;
+}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button{
+  font:11px/1 var(--ui);color:var(--fg);background:var(--bg3);
+  border:1px solid var(--line2);border-radius:3px;padding:4px 7px;cursor:pointer;
+}
+button:hover{background:#252b34;border-color:#4d5766}
+button:active{background:#2d3540}
+button.tog{min-width:34px}
+button.tog[aria-pressed="true"]{background:#17334f;border-color:var(--acc);color:#cfe6ff}
+button.mini{padding:2px 5px;font-size:10px}
+select,input[type=text],input[type=number]{
+  font:11px/1 var(--mono);color:var(--fg);background:#0a0c0f;
+  border:1px solid var(--line2);border-radius:3px;padding:3px 4px;
+}
+select{font-family:var(--ui)}
+input[type=number]{width:62px;text-align:right}
+input:focus,select:focus,button:focus{outline:1px solid var(--acc);outline-offset:0}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;background:transparent;height:14px;margin:0;
+}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line2);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:11px;height:11px;margin-top:-4px;border-radius:50%;
+  background:var(--acc);border:none;cursor:pointer;
+}
+input[type=range]::-moz-range-track{height:3px;background:var(--line2);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border:none;border-radius:50%;background:var(--acc);cursor:pointer}
+input[type=checkbox]{accent-color:var(--acc);margin:0;vertical-align:middle}
+label{user-select:none}
+hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+
+#app{
+  display:grid;height:100vh;
+  grid-template-columns:minmax(0,1fr) 344px;
+  grid-template-rows:auto minmax(0,1fr) 224px;
+  grid-template-areas:"top top" "panels side" "metrics side";
+}
+#top{grid-area:top;border-bottom:1px solid var(--line);background:var(--bg2);
+     display:flex;flex-direction:column;gap:4px;padding:5px 8px}
+.trow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;row-gap:4px}
+.tgrp{display:flex;align-items:center;gap:5px;padding:2px 6px;border:1px solid var(--line);
+      border-radius:4px;background:var(--bg3)}
+.tgrp>.cap{color:var(--fg3);font-size:9px;text-transform:uppercase;letter-spacing:.08em;
+           padding-right:2px;border-right:1px solid var(--line);margin-right:2px}
+.tstatus{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#btRender.pending{border-color:var(--warn);color:var(--warn);font-weight:600}
+.pathfield{display:flex;align-items:center;gap:2px}
+.pathfield button{padding:2px 4px;font-size:10px}
+#panels{grid-area:panels;display:flex;gap:4px;padding:4px;min-width:0;min-height:0}
+#side{grid-area:side;border-left:1px solid var(--line);background:var(--bg2);
+      overflow-y:auto;overflow-x:hidden;padding:6px 8px 40px 8px}
+/* one column track per .mcol: an extra panel without its own track wraps into an implicit
+   second row and paints bare grid background beside it. */
+#metrics{grid-area:metrics;border-top:1px solid var(--line);background:var(--bg2);
+         display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+         gap:0;min-height:0}
+
+.sep{width:1px;height:18px;background:var(--line2);margin:0 2px}
+.lbl{color:var(--fg2);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.grp{display:flex;align-items:center;gap:4px}
+
+/* ---------- panels ---------- */
+.panel{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;
+       border:1px solid var(--line);border-radius:3px;background:#000}
+.phdr{display:flex;align-items:center;gap:6px;padding:3px 6px;background:var(--bg3);
+      border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.06em;
+      text-transform:uppercase;color:var(--fg2);flex:0 0 auto}
+.phdr .tag{color:var(--fg);font-weight:600;white-space:nowrap;flex:0 0 auto}
+.phdr .r{margin-left:auto;text-transform:none;letter-spacing:0}
+.pview{position:relative;flex:1 1 auto;overflow:hidden;background:#000;cursor:grab;
+       touch-action:none;min-height:0}
+.pview.drag{cursor:grabbing}
+.pview img{position:absolute;left:0;top:0;image-rendering:pixelated;
+           image-rendering:crisp-edges;user-select:none;-webkit-user-drag:none;display:none}
+.pview img.show{display:block}
+.xhair{position:absolute;inset:0;pointer-events:none}
+
+/* ---------- sidebar ---------- */
+.sec{border:1px solid var(--line);border-radius:3px;margin-bottom:6px;background:var(--bg3)}
+.sec>summary{
+  list-style:none;cursor:pointer;padding:5px 7px;display:flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:600;border-radius:2px;
+}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::before{content:"▸";color:var(--fg3);font-size:9px;width:8px}
+.sec[open]>summary::before{content:"▾"}
+.sec>summary:hover{background:#232932}
+.sec .body{padding:4px 7px 7px 7px;border-top:1px solid var(--line)}
+.sec .frac{margin-left:auto;color:var(--fg2);font-family:var(--mono);font-size:10px;font-weight:400}
+.sec .swatch{width:9px;height:9px;border-radius:2px;flex:0 0 auto}
+
+.row{display:grid;grid-template-columns:64px 1fr 62px;align-items:center;gap:5px;margin:3px 0}
+.row>.n{color:var(--fg2);font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row2{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.hint{color:var(--fg3);font-size:10px;font-family:var(--mono)}
+.sub{margin:4px 0 2px 0;padding:4px 6px;border:1px dashed var(--line2);border-radius:3px;background:#14171c}
+.sub.off{opacity:.34}
+.sub.off .row,.sub.off .row2.k{display:none}
+.subhdr{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--fg)}
+.subhdr .k{color:var(--acc2);font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:10px}
+.subhdr .sp{margin-left:auto;display:flex;gap:3px}
+.pair{display:flex;gap:4px;align-items:center}
+.pair input[type=number]{width:52px}
+
+/* ---------- metrics strip ---------- */
+.mcol{min-width:0;min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line);overflow:hidden}
+.mcol:last-child{border-right:0}
+.mhdr{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:3px 7px;background:var(--bg3);
+      border-bottom:1px solid var(--line);font-size:10px;text-transform:uppercase;
+      letter-spacing:.06em;color:var(--fg2)}
+.mbody{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:3px 6px}
+.mbody table.t td,.mbody table.t th{padding:1px 3px}
+table.t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:10.5px}
+tr.dim td{opacity:.45}
+tr.dim td:first-child{font-style:italic}
+table.t th{position:sticky;top:0;background:var(--bg2);color:var(--fg2);font-weight:500;
+           text-align:right;padding:1px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t td{text-align:right;padding:1px 5px;border-bottom:1px solid #1e232a;white-space:nowrap}
+table.t tr:hover td{background:#1b2027}
+td.d-neg{color:#ff9c9c}td.d-pos{color:#9cd6ff}
+tr.bad td{background:#2a1616}
+#buildsWrap{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0}
+#buildsWrap>div{overflow:auto;padding:3px 6px;min-height:0}
+#buildsWrap>div+div{border-left:1px solid var(--line)}
+table.t tr.sel td{background:#17334f}
+table.t tr.pick{cursor:pointer}
+table.t a{color:var(--acc)}
+.msub{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg2);display:flex;align-items:center;gap:6px;margin:6px 0 2px 0;padding-top:4px;border-top:1px solid var(--line)}
+.phdr .r{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+.badge{font-size:10px;padding:1px 5px;border-radius:9px;border:1px solid var(--line2);
+       color:var(--fg2);font-family:var(--mono);white-space:nowrap}
+.badge.ok{color:#bff0d0;border-color:#2f6b46;background:#12281c}
+.badge.stale{color:#ffdda3;border-color:#7a5a17;background:#2a2210}
+/* the busy state is the render indicator and must be un-missable, so a working render is not
+   read as a frozen app: red + bold, with a pulse for those who allow motion. */
+.badge.busy{color:#fff;border-color:var(--bad);background:#7e241c;font-weight:600}
+@media (prefers-reduced-motion: no-preference){
+  .badge.busy{animation:busypulse 1s ease-in-out infinite}
+}
+@keyframes busypulse{50%{opacity:.55}}
+.badge.err{color:#ffd0d0;border-color:#7a2020;background:#2a1212}
+.badge.warn{color:#ffdda3;border-color:#7a5a17;background:#2a2210}
+#warn{color:#ffcf8a;font-family:var(--mono);font-size:10.5px;white-space:pre-wrap}
+#warn:empty{display:none}
+#err{color:#ff9c9c;font-family:var(--mono);font-size:10.5px;white-space:pre-wrap}
+#err:empty{display:none}
+
+/* ---------- busy overlay (file loads block the server; without this the app looks frozen) */
+#busy{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:90}
+#busy.on{display:flex}
+#busybox{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line2);
+         border-radius:6px;padding:14px 18px;font-size:12px}
+.spin{width:16px;height:16px;border:2px solid var(--line2);border-top-color:var(--acc);
+      border-radius:50%;flex:0 0 auto}
+@media (prefers-reduced-motion: no-preference){ .spin{animation:spinrot .8s linear infinite} }
+@keyframes spinrot{to{transform:rotate(360deg)}}
+
+/* ---------- server-side file browser ---------- */
+#fbmodal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:80}
+#fbmodal.on{display:flex}
+#fbbox{background:var(--bg2);border:1px solid var(--line2);border-radius:4px;padding:10px;
+       width:min(640px,86vw);height:min(560px,78vh);display:flex;flex-direction:column;gap:6px}
+#fbpath{width:100%}
+#fblist{flex:1 1 auto;overflow:auto;border:1px solid var(--line);border-radius:3px;background:#0a0c0f;
+        font-family:var(--mono);font-size:11px}
+#fblist .ent{padding:3px 8px;cursor:pointer;display:flex;gap:8px;align-items:center}
+#fblist .ent:hover{background:#1b2027}
+#fblist .ent .sz{margin-left:auto;color:var(--fg3)}
+#fblist .ent.dir{color:#9ecfff}
+
+/* ---------- screens: the start overlay (screen 1) and the class page (screen 2) ---------- */
+.ov{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:70}
+.ov.on{display:flex}
+.ovbox{background:var(--bg2);border:1px solid var(--line2);border-radius:6px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;max-height:94vh;overflow:auto}
+#startBox{width:min(760px,94vw)}
+#classBox{width:min(1200px,96vw)}
+.ovhdr{font-size:14px;font-weight:600}
+.ovsub{color:var(--fg2);font-size:11px;line-height:1.4}
+.form{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;align-items:center}
+.form .lbl{text-align:right}
+.form input[type=text]{width:100%}
+.form .pathfield{display:flex;gap:3px}
+.form .pathfield input{flex:1 1 auto}
+.form .hint{line-height:1.3}
+.ovfoot{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap}
+button.primary{background:#17334f;border-color:var(--acc);color:#cfe6ff;font-weight:600;padding:6px 14px}
+.ovmsg{color:var(--bad);font-family:var(--mono);font-size:10.5px;white-space:pre-wrap}
+.ovmsg.ok{color:var(--fg3)}
+#classGrid{display:grid;grid-template-columns:minmax(460px,1fr) minmax(380px,1fr);gap:12px;min-height:0}
+#classList{overflow:auto;max-height:66vh}
+table.cls{border-collapse:collapse;width:100%;font-size:11px}
+table.cls th{position:sticky;top:0;background:var(--bg2);color:var(--fg2);font-weight:500;text-align:left;padding:3px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.cls td{padding:2px 5px;border-bottom:1px solid #1e232a;white-space:nowrap;vertical-align:middle}
+table.cls td.num{text-align:right;font-family:var(--mono)}
+table.cls .swatch{width:14px;height:14px;border:1px solid #0008}
+.legend{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:5px;font-size:10.5px}
+.legend .chip{display:flex;align-items:center;gap:4px;cursor:default}
+.legend .swatch{width:12px;height:12px;border:1px solid #0008}
+.legend .chip .id{font-family:var(--mono);color:var(--fg2)}
+#exSlice .cap.r{left:auto;right:6px;font-size:11px;font-weight:600;padding:2px 6px;border-radius:2px}
+#exSlice .cap.r:empty{display:none}
+table.cls input[type=text]{width:140px}
+table.cls select{font-size:11px}
+#exSlice{position:relative;background:#000;border:1px solid var(--line);border-radius:3px;overflow:hidden;aspect-ratio:1/1;max-height:62vh}
+#exSlice img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:none}
+#exSlice img.show{display:block}
+#exSlice img.lab{opacity:.45}
+#exSlice .cap{position:absolute;left:6px;bottom:4px;color:var(--fg2);font:10px var(--mono);background:#000a;padding:1px 4px}
+.meas{font-family:var(--mono);font-size:10.5px;color:var(--fg2);white-space:pre-wrap;line-height:1.45}
+.rolebadge{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--acc2);border:1px solid #5a4a1e;border-radius:8px;padding:0 5px;margin-left:4px;font-weight:400}
+.rolebadge.mito{color:#9ecfff;border-color:#2e5577}
+#side .sec .sec{margin:4px 0}
+#prepBox{width:min(1100px,96vw)}
+table.prep{border-collapse:collapse;width:100%;font-size:11px}
+table.prep th{text-align:left;color:var(--fg2);font-weight:500;padding:3px 6px;border-bottom:1px solid var(--line)}
+table.prep td{padding:4px 6px;border-bottom:1px solid #1e232a;vertical-align:top}
+table.prep td.st{width:70px;font-family:var(--mono);white-space:nowrap}
+table.prep td.nm{width:190px;font-weight:600}
+table.prep td.ex{color:var(--fg2);max-width:380px;line-height:1.35}
+table.prep td.ex .def{color:var(--fg3);font-family:var(--mono);font-size:10px;display:block;margin-top:2px}
+table.prep td.rs{font-family:var(--mono);font-size:10.5px;white-space:pre-wrap;max-width:420px}
+table.prep tr.running td.st{color:var(--acc)}
+table.prep tr.done td.st{color:var(--ok)}
+table.prep tr.failed td.st{color:var(--bad)}
+table.prep tr.pending td{opacity:.55}
+.prog{height:4px;background:var(--line);border-radius:2px;margin-top:4px;overflow:hidden}
+.prog>i{display:block;height:100%;background:var(--acc)}
+#prepLog{font-family:var(--mono);font-size:10px;color:var(--fg3);white-space:pre-wrap;max-height:90px;overflow:auto}
+.rstep{display:grid;grid-template-columns:16px 1fr;gap:4px 6px;padding:3px 0;border-bottom:1px solid #1e232a}
+.rstep .rn{font-size:10.5px}
+.rstep .rn .cls{color:var(--fg3);font-family:var(--mono);font-size:10px;margin-left:4px}
+.rstep .rs{grid-column:2;font-family:var(--mono);font-size:10px;color:var(--fg2);white-space:pre-wrap}
+.rstep.off .rn,.rstep.off .rs{opacity:.5}
+.rule{font-family:var(--mono);font-size:10.5px;color:var(--fg2);white-space:pre-wrap;line-height:1.4;margin-bottom:4px}
+#jobBox{margin-top:6px}
+.job{border:1px dashed var(--line2);border-radius:3px;background:#14171c;padding:4px 6px;margin-top:4px;font-size:10.5px}
+.job .jh{display:flex;gap:6px;align-items:center;font-weight:600}
+.job .jh .st{margin-left:auto;font-family:var(--mono);font-weight:400;color:var(--fg2)}
+.job .jr{display:grid;grid-template-columns:14px 1fr;gap:2px 5px;margin-top:3px}
+.job .jr .r{font-family:var(--mono);font-size:10px;color:var(--fg2);white-space:pre-wrap;grid-column:2}
+.job .jr .run{color:var(--acc)} .job .jr .ok{color:var(--ok)} .job .jr .bad{color:var(--bad)}
+.job a{color:var(--acc)}
+table.crit{border-collapse:collapse;font-family:var(--mono);font-size:10.5px;margin-top:4px;width:100%}
+table.crit th{text-align:right;color:var(--fg2);font-weight:500;padding:1px 5px;border-bottom:1px solid var(--line)}
+table.crit th:first-child,table.crit td:first-child{text-align:left}
+table.crit td{text-align:right;padding:1px 5px;border-bottom:1px solid #1e232a;white-space:nowrap}
+table.crit td:first-child{white-space:normal}
+button.big{padding:6px 12px;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.sec>summary .hint{font-weight:400;margin-left:auto}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0c0e11}
+::-webkit-scrollbar-thumb{background:#333b45;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#414b58}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ======================= TOP BAR ======================= -->
+  <!-- row 1 names the session and reopens the declarations page and the class page;
+       row 2 = view controls and status. Rendering is manual; moving through the volume renders by itself. -->
+  <div id="top">
+    <div class="trow">
+      <div class="tgrp">
+        <span class="cap">session</span>
+        <span class="hint" id="sessInfo" style="color:var(--fg)">—</span>
+        <button class="mini" id="btClasses" title="the class page: the name and the role of every class" disabled>classes…</button>
+        <button class="mini" id="btNewSession" title="the declarations page: declare another volume (raw volume, label volume, noise-only crop, voxel size, modality)">new session…</button>
+      </div>
+      <span class="hint" id="srcInfo">—</span>
+    </div>
+
+    <div class="trow">
+      <div class="tgrp">
+        <span class="cap">z</span>
+        <input type="range" id="zRange" min="0" max="0" step="1" value="0" style="width:180px">
+        <input type="number" id="zNum" min="0" max="0" step="1" value="0" style="width:56px">
+        <span class="hint" id="zMax">/ 0</span>
+      </div>
+      <div class="tgrp">
+        <span class="cap">overlay</span>
+        <label class="grp"><input type="checkbox" id="cbLabels"> <span class="lbl">labels</span></label>
+        <input type="range" id="labOp" min="0" max="1" step="0.02" value="0.45" style="width:70px" title="opacity of the label overlay">
+        <span class="hint mono" id="labOpV">0.45</span>
+      </div>
+      <div class="tgrp">
+        <span class="cap">preview</span>
+        <button class="tog" id="btClean" aria-pressed="false">clean</button>
+        <button class="tog" id="btNoisy" aria-pressed="true">noisy</button>
+        <button class="tog" id="btNoise" aria-pressed="false" title="the noise field alone, on its own grey scale">noise</button>
+        <button id="btRender" title="render the preview (Ctrl+R, or r outside a text field). A change of a control does not render by itself: make the changes, then press this once. The button turns amber while changes are pending. Moving through the volume (z, zoom, pan) renders by itself.">render</button>
+      </div>
+      <div class="tgrp">
+        <span class="cap">zoom</span>
+        <button id="btFit">fit</button>
+        <button id="btOne">1:1</button>
+        <span class="hint mono" id="zoomV">×1.00</span>
+        <span class="hint mono" id="roiV">roi —</span>
+      </div>
+      <div class="tgrp">
+        <span class="cap">levels</span>
+        <span class="hint mono" id="levV">lev —</span>
+        <button class="tog" id="btLock" aria-pressed="false" title="keep the grey scale fixed between previews">lock</button>
+        <button class="tog" id="btEach" aria-pressed="false" title="give the preview its own grey scale. Off by default, because the real slice and the preview are compared on one grey scale. Use it to inspect a clean preview of low contrast.">own levels</button>
+      </div>
+      <div class="tstatus">
+        <span class="badge" id="stat">idle</span>
+        <span class="badge mono" id="hoverCls" title="class under the pointer" style="min-width:14ch"></span>
+                <span class="badge" id="tstat" title="time of the last preview">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= PANELS ======================= -->
+  <div id="panels">
+    <div class="panel">
+      <div class="phdr"><span class="tag">real</span><span id="hdrRealSub"></span>
+        <span class="r hint mono" id="hdrReal">—</span></div>
+      <div class="pview" id="viewL">
+        <img id="imgReal" alt="real">
+        <img id="imgLabels" alt="labels">
+      </div>
+    </div>
+    <div class="panel">
+      <div class="phdr"><span class="tag" id="hdrRenderTag">preview · noisy</span>
+        <span class="r hint mono" id="hdrRender">—</span></div>
+      <div class="pview" id="viewR">
+        <img id="imgClean" alt="clean">
+        <img id="imgNoisy" alt="noisy">
+        <img id="imgNoise" alt="noise">
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= SIDEBAR ======================= -->
+  <!-- collapsible sections: classes, noise field, transfer (cryo-ET), chain (FIB-SEM); then save, load and BUILD. -->
+  <div id="side">
+    <details class="sec" id="secClasses" open>
+      <summary><span class="swatch" style="background:var(--acc2)"></span>classes<span class="hint" id="secClassesHint"></span></summary>
+      <div class="body" id="classes"></div>
+    </details>
+    <details class="sec" id="secNoise">
+      <summary><span class="swatch" style="background:#8d97a5"></span>noise field<span class="hint" id="secNoiseHint"></span></summary>
+      <div class="body" id="noiseBody"></div>
+    </details>
+    <details class="sec" id="secTransfer">
+      <summary><span class="swatch" style="background:#4bd07a"></span>transfer<span class="hint" id="secTransferHint"></span></summary>
+      <div class="body" id="transferBody">
+      <div class="rule" id="trRule"></div>
+      <div class="hint" style="white-space:normal;margin-bottom:4px">The contrast transfer of the tomogram, applied to the clean volume together with the wedge filter. A = transmission at zero frequency, knee = high-pass, cutoff = low-pass, width = roll-off of the cutoff. The fields show the measured values and can be overridden.</div>
+      <div class="row2">
+<span class="hint">A</span><input id="trA" type="number" step="0.01" min="0" max="1" placeholder="A" title="A, the transmission at zero frequency (0 to 1): at 0 a large uniform body sits at the mean grey and only its boundary carries contrast; at 1 there is no high-pass">
+        <span class="hint">knee Å</span><input id="trKnee" type="number" step="5" min="10" placeholder="knee Å" title="the knee of the high-pass, in Å: structures larger than this lose contrast towards A">
+        <span class="hint">cutoff Å</span><input id="trCut" type="number" step="5" min="10" placeholder="cutoff Å" title="the cutoff of the low-pass, in Å: the finest detail that is kept. A larger value gives wider, softer boundaries.">
+        <span class="hint">width</span><input id="trW" type="number" step="0.05" min="0.05" max="1" placeholder="width" title="the width w of the cutoff: the transfer falls from 1 at cutoff × (1 − w) to 0 at cutoff × (1 + w); 0.30 by default">
+      </div>
+      <div class="row2">
+        <button class="tog" id="btTr" aria-pressed="true" title="apply the transfer or not. This overrides the transfer rule and is saved in the configuration.">on</button>
+        <button id="btLevels" title="solve the class levels so that the preview reproduces the class means of the real slice, for the current transfer and structures">levels ← real</button>
+        <button class="tog" id="btAutoLv" aria-pressed="true" title="On: after a change of the transfer the class levels are solved again, so that the class means of the preview stay as they were. Off: a change of the transfer leaves the levels as they are.">keep means</button>
+      </div>
+      </div>
+    </details>
+    <details class="sec" id="secRecipe">
+      <summary><span class="swatch" style="background:#ff5d5d"></span>chain<span class="hint" id="secRecipeHint"></span></summary>
+      <div class="body" id="recipeBody"><div class="hint">The steps of the chain appear after the measured nodes have run.</div></div>
+    </details>
+    <div class="row2" style="margin-top:8px">
+      <button id="btSave" title="save the configuration to a file">save…</button>
+      <button id="btLoad" title="load a saved configuration">load…</button>
+      <button class="big" id="btBuild" disabled style="margin-left:auto" title="build the benchmark pair of this configuration as a background job: the clean volume, three noise realizations and a review panel. The configuration is saved next to the volumes.">BUILD</button>
+    </div>
+    <div id="jobBox"></div>
+    <div class="hint" id="ioMsg" style="margin-top:4px"></div>
+  </div>
+
+  <!-- ======================= BOTTOM ROW: builds and scores | placement and label alignment ======================= -->
+  <div id="metrics">
+    <div class="mcol">
+      <div class="mhdr" style="white-space:nowrap">builds and scores <span class="hint" style="text-transform:none;letter-spacing:0;overflow:hidden;text-overflow:ellipsis">benchmark pairs built for this volume</span></div>
+      <div id="buildsWrap">
+        <div id="buildsList"><div class="hint">no volume declared</div></div>
+        <div><div id="scoreJob"></div><div id="buildsScore"></div></div>
+      </div>
+    </div>
+    <div class="mcol">
+      <div class="mhdr" style="white-space:nowrap">object placement <span class="hint" style="text-transform:none;letter-spacing:0;overflow:hidden;text-overflow:ellipsis">at the shown slice</span></div>
+      <div class="mbody">
+        <div id="err"></div>
+        <div id="placeBody"><div class="hint">no object population declared</div></div>
+        <div class="msub">label alignment
+          <button class="mini" id="btAlign" style="margin-left:auto" title="test whether the label volume is shifted against the raw volume. The labels are shifted in x and in z, and the test reads at which shift the class boundaries fit the raw volume best. The first run can take up to a minute on a large volume.">test</button>
+        </div>
+        <div id="alignBody"><div class="hint">not tested</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= SCREEN 1: start overlay ======================= -->
+<div class="ov" id="startOv"><div class="ovbox" id="startBox">
+  <div class="ovhdr">PhantEM · declarations</div>
+  <div class="ovsub">Declare the inputs: the raw volume, its label volume, a noise-only crop (a region without specimen: empty resin or ice), the voxel size
+    and the modality. The whole stack is used as the window, so crop it beforehand (fully labeled and in focus throughout).
+    Confirm reads the labels and measures the class levels and the value ranges of the controls.</div>
+  <div class="form">
+    <span class="lbl">volume</span>
+    <select id="stVolume" title="a volume declared earlier: fills the fields below"><option value="">— or type the files below —</option></select>
+    <span class="lbl">raw volume</span>
+    <span class="pathfield"><input type="text" id="inImage" placeholder="/path/to/tomogram.tif|.mrc|.npy" title="the raw volume: .tif, .mrc or .npy"><button class="mini" id="brImage" title="browse files on the server">📂</button></span>
+    <span class="lbl">label volume</span>
+    <span class="pathfield"><input type="text" id="inLabels" placeholder="/path/to/labels.tif" title="the label volume, of the same shape as the raw volume, with one integer label per voxel"><button class="mini" id="brLabels" title="browse files on the server">📂</button></span>
+    <span class="lbl">noise-only crop</span>
+    <span class="pathfield"><input type="text" id="inNoise" placeholder="/path/to/noise_crop.tif|.mrc|.npy" title="the noise-only crop: an image stack that contains noise and no specimen (empty resin or ice). The noise field is synthesized from its spectrum."><button class="mini" id="brNoise" title="browse files on the server">📂</button></span>
+    <span class="lbl">voxel size</span>
+    <span class="grp"><input type="number" id="inNm" value="1.0" min="0" step="0.01" style="width:80px" title="nm per voxel: it sets the size of the objects and membranes in voxels and the frequencies of the transfer"> <span class="hint">nm / voxel</span></span>
+    <span class="lbl">modality</span>
+    <span class="grp"><select id="stModality"><option value="fibsem">FIB-SEM</option><option value="cryoet">cryo-ET</option></select>
+      <span class="hint" id="stModHint"></span></span>
+    <span class="lbl">session id</span>
+    <span class="grp"><input type="text" id="stSession" style="width:200px" placeholder="derived from the file name" title="the name of the session folder (letters, digits, . _ -); the same files resume their session"> <input type="text" id="stName" style="width:220px" placeholder="display name (optional)"></span>
+  </div>
+  <div class="form" id="stCryo" style="display:none">
+    <span class="lbl">tilt axis</span>
+    <span class="grp"><select id="stTiltAxis"><option value="">measured from the noise-only crop</option><option value="1">1 (fan in the kz–kx plane)</option><option value="2">2 (fan in the kz–ky plane)</option></select>
+      <span class="hint">optional; by default the missing wedge is measured from the 3-D spectrum of the noise-only crop</span></span>
+    <span class="lbl">tilt range</span>
+    <span class="grp"><input type="number" id="stTiltLo" step="1" placeholder="−60" style="width:70px"> <span class="hint">to</span> <input type="number" id="stTiltHi" step="1" placeholder="+60" style="width:70px"> <span class="hint">degrees, optional (with the axis); a fan of the declared range is then used as the wedge filter</span></span>
+  </div>
+  <div class="ovfoot">
+    <button class="primary" id="btStart">confirm</button>
+    <button id="btStartCancel" style="display:none">cancel</button>
+    <span class="ovmsg" id="stMsg"></span>
+  </div>
+</div></div>
+
+<!-- ======================= SCREEN 3: processing overlay ======================= -->
+<div class="ov" id="prepOv"><div class="ovbox" id="prepBox">
+  <div class="ovhdr" id="prepHdr">measured nodes</div>
+  <div class="ovsub" id="prepSub">The measured nodes of the branch, one per row: what is measured, the fixed constants, and the result as each node completes. A result found on disk is reused and marked as such.</div>
+  <div id="prepList"></div>
+  <div id="prepLog"></div>
+  <div class="ovfoot">
+    <button class="primary" id="btPrepGo" disabled>to the judgement page</button>
+    <button id="btPrepMeanwhile" style="display:none" title="close this page while the chain runs again; the preview shows the output of the previous run until it is done">continue meanwhile</button>
+    <button id="btPrepAgain" title="measure every node again, including the results found on disk (FIB-SEM: the whole chain)">run again</button>
+    <span class="ovmsg" id="prepMsg"></span>
+  </div>
+</div></div>
+
+<!-- ======================= SCREEN 2: class page ======================= -->
+<div class="ov" id="classOv"><div class="ovbox" id="classBox">
+  <div class="ovhdr" id="clHdr">classes</div>
+  <div class="ovsub" id="clSub"></div>
+  <div id="classGrid">
+    <div id="classList"></div>
+    <div>
+      <div id="exSlice"><img id="exReal" alt="real"><img id="exLab" class="lab" alt="labels"><span class="cap" id="exCap"></span><span class="cap r" id="exHover" title="class under the pointer"></span></div>
+      <div class="legend" id="exLegend"></div>
+      <div class="row2" style="margin-top:4px"><span class="hint">z</span><input type="range" id="exZ" min="0" max="0" value="0" style="width:160px"><span class="hint mono" id="exZV">0</span>
+        <span class="hint">overlay</span><input type="range" id="exOp" min="0" max="1" step="0.05" value="0.45" style="width:80px"></div>
+      <div class="meas" id="clMeas"></div>
+    </div>
+  </div>
+  <div class="ovfoot">
+    <button class="primary" id="btClassesOk">confirm</button>
+    <button id="btClassesBack">back to the declarations</button>
+    <span class="ovmsg" id="clMsg"></span>
+  </div>
+</div></div>
+
+<div id="busy"><div id="busybox"><span class="spin"></span><span id="busymsg">working…</span></div></div>
+
+<div id="fbmodal"><div id="fbbox">
+  <div class="row2"><b id="fbtitle">choose a file</b><span style="margin-left:auto"></span>
+    <button class="mini" id="fbup">↑ up</button><button class="mini" id="fbclose">close</button></div>
+  <input type="text" id="fbpath" class="mono" spellcheck="false" title="current directory — edit and press Enter to jump">
+  <div id="fblist"></div>
+  <div class="hint" id="fbhint"></div>
+</div></div>
+
+<div id="ldmodal" class="ov" style="z-index:75"><div class="ovbox" style="width:min(560px,90vw)">
+  <div class="row2"><b>load a configuration</b><span style="margin-left:auto"></span><button class="mini" id="ldBrowse" title="a configuration file anywhere on this machine">browse…</button><button class="mini" id="ldClose">close</button></div>
+  <div class="hint" id="ldDir"></div>
+  <input type="text" id="ldFilter" class="mono" placeholder="filter" spellcheck="false">
+  <div id="ldList" style="max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:3px;background:#0a0c0f;font-family:var(--mono);font-size:11px"></div>
+</div></div>
+
+<script>
+"use strict";
+/* =====================================================================================
+   The PhantEM browser application.  No frameworks, no CDN, no build step.
+   All computation is server-side.  This file: the four pages, the controls, and the
+   display of the returned images and tables.
+   ===================================================================================== */
+
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const isNum = (v) => typeof v === "number" && isFinite(v);
+function fmt(v, d) {
+  if (v === null || v === undefined) return "—";
+  const x = +v;
+  if (!isFinite(x)) return "nan";
+  return x.toFixed(d === undefined ? 3 : d);
+}
+function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
+
+/* ------------------------------------------------------------------ state ------- */
+const S = {
+  src: null,                 // the opened source record from /api/start
+  z: 0,
+  zoom: 1, cx: 0, cy: 0,     // shared pan/zoom: screen px per source px + centre in source px
+  cfg: null,                 // the config object sent to the server
+  cfgPristine: true,         // true until the user touches a control (allows server defaults)
+  view: { labels: false, labOp: 0.45, mode: "noisy" },   // mode: clean | noisy | noise
+  levels: null,
+  lastRoi: null,             // roi of the currently displayed images
+  imgKey: {},                // per image name -> the state key it was rendered for
+  warnings: [], labelColors: null, lockLevels: false, levelEach: false, liveDrag: false, errMsg: "",
+  pipeInfo: null,            // what the server reports about the last preview (slices, wedge filter, transfer, noise amplitude)
+  ready: false,              // true once the measured nodes have run: the preview needs their results
+  session: null,             // what /api/start declared {volume, display_name, kind, modality, roles, names, tilt, ...}
+  placement: [],
+  rtt: null,
+  gen: 0,                    // bumped on source switch; stale responses are dropped
+};
+
+const IMG = { real: $("imgReal"), labels: $("imgLabels"), clean: $("imgClean"), noisy: $("imgNoisy"), noise: $("imgNoise") };
+
+/* ------------------------------------------------------- status helpers -------- */
+function setStat(text, cls) { const e = $("stat"); e.textContent = text; e.className = "badge " + (cls || ""); }
+function setErr(msg) {
+  S.errMsg = msg || "";
+  if (msg) setStat("error", "err");
+  const e = $("err"); if (e) e.textContent = S.errMsg;
+}
+function ioMsg(m, bad) { const e = $("ioMsg"); e.textContent = m || ""; e.style.color = bad ? "var(--bad)" : "var(--fg3)"; }
+/* ============================================================ geometry / roi ===== */
+function panelRect() { return $("viewL").getBoundingClientRect(); }
+
+function currentRoi() {
+  if (!S.src) return [0, 0, 8, 8];
+  const [W, H] = imgWH();
+  const r = panelRect();
+  const pw = Math.max(1, r.width), ph = Math.max(1, r.height);
+  let vw = pw / S.zoom, vh = ph / S.zoom;
+  let x0 = Math.round(S.cx - vw / 2), y0 = Math.round(S.cy - vh / 2);
+  let w = Math.ceil(vw), h = Math.ceil(vh);
+  w = clamp(w, 8, W); h = clamp(h, 8, H);
+  x0 = clamp(x0, 0, W - w); y0 = clamp(y0, 0, H - h);
+  return [x0, y0, w, h];
+}
+function imgWH() {
+  // shape is [nz, H, W] (or [H, W] for a single plane)
+  const sh = (S.src && S.src.shape) || [1, 512, 512];
+  return sh.length >= 3 ? [sh[2], sh[1]] : [sh[1], sh[0]];
+}
+function nZ() { const sh = (S.src && S.src.shape) || [1, 1, 1]; return sh.length >= 3 ? sh[0] : 1; }
+
+function doFit() {
+  const [W, H] = imgWH(), r = panelRect();
+  S.zoom = Math.min(r.width / W, r.height / H) || 1;
+  S.cx = W / 2; S.cy = H / 2;
+  afterViewChange();
+}
+function doOneToOne() { S.zoom = 1; afterViewChange(); }
+
+function afterViewChange() {
+  const [W, H] = imgWH(), r = panelRect();
+  const vw = r.width / S.zoom, vh = r.height / S.zoom;
+  S.cx = clamp(S.cx, Math.min(vw / 2, W / 2), Math.max(W - vw / 2, W / 2));
+  S.cy = clamp(S.cy, Math.min(vh / 2, H / 2), Math.max(H - vh / 2, H / 2));
+  layoutImages(); updateViewReadouts(); schedule({ nav: true });
+}
+
+function updateViewReadouts() {
+  const roi = currentRoi();
+  $("zoomV").textContent = "×" + S.zoom.toFixed(2);
+  $("roiV").textContent = "roi " + roi[0] + "," + roi[1] + " " + roi[2] + "×" + roi[3];
+}
+
+function layoutImages() {
+  const roi = S.lastRoi; if (!roi) return;
+  const r = panelRect();
+  const vw = r.width / S.zoom, vh = r.height / S.zoom;
+  const sx0 = S.cx - vw / 2, sy0 = S.cy - vh / 2;
+  const left = (roi[0] - sx0) * S.zoom, top = (roi[1] - sy0) * S.zoom;
+  const w = roi[2] * S.zoom, h = roi[3] * S.zoom;
+  for (const k in IMG) {
+    const e = IMG[k];
+    e.style.left = left.toFixed(2) + "px"; e.style.top = top.toFixed(2) + "px";
+    e.style.width = w.toFixed(2) + "px"; e.style.height = h.toFixed(2) + "px";
+  }
+}
+
+/* ============================================================ pan / zoom ======== */
+function bindView(el) {
+  el.addEventListener("wheel", (ev) => {
+    if (!S.src) return;
+    ev.preventDefault();
+    const r = el.getBoundingClientRect();
+    const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    const vw = r.width / S.zoom, vh = r.height / S.zoom;
+    const sx = S.cx - vw / 2 + mx / S.zoom, sy = S.cy - vh / 2 + my / S.zoom;  // source pt under cursor
+    const f = Math.exp(-ev.deltaY * 0.0018);
+    const nz = clamp(S.zoom * f, 0.05, 64);
+    if (nz === S.zoom) return;
+    S.zoom = nz;
+    const nvw = r.width / S.zoom, nvh = r.height / S.zoom;
+    S.cx = sx - mx / S.zoom + nvw / 2;   // keep (sx,sy) under the cursor
+    S.cy = sy - my / S.zoom + nvh / 2;
+    afterViewChange();
+  }, { passive: false });
+
+  let drag = null;
+  el.addEventListener("pointerdown", (ev) => {
+    if (!S.src || ev.button !== 0) return;
+    drag = { x: ev.clientX, y: ev.clientY, cx: S.cx, cy: S.cy };
+    el.setPointerCapture(ev.pointerId); el.classList.add("drag");
+  });
+  el.addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    S.cx = drag.cx - (ev.clientX - drag.x) / S.zoom;
+    S.cy = drag.cy - (ev.clientY - drag.y) / S.zoom;
+    afterViewChange();
+  });
+  const end = (ev) => {
+    if (!drag) return;
+    drag = null; el.classList.remove("drag");
+    try { el.releasePointerCapture(ev.pointerId); } catch (e) {}
+  };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+}
+bindView($("viewL")); bindView($("viewR"));
+
+/* ====================================================== request coalescing ======
+   Invariant: at most ONE /api/render is in flight.  A change while a request is out
+   sets `again`; when the response lands we fire ONE more request built from the state
+   AS IT IS AT THAT MOMENT (never from a queued snapshot), so intermediate drag states
+   are dropped rather than replayed.
+   ================================================================================ */
+let inFlight = false, again = false;
+
+function schedule(opts) {
+  if (opts && opts.force) S.imgKey = {};
+  /* Manual render: nothing renders on a parameter edit until the render button is pressed
+     ("make several changes, render once"). Only calls tagged manual (the render button,
+     opening a source) pass. S.liveDrag is always false; the input handlers still consult it. */
+  /* NAVIGATION (zoom, pan, z, view mode) always renders: it does not change the config, only
+     which part of the volume is shown, and a stale panel after a zoom reads as a broken tool. */
+  if (!S.liveDrag && !(opts && (opts.manual || opts.nav))) {
+    S.pending = true;
+    $("btRender").classList.add("pending");
+    setStat("pending — press render", "stale");
+    return;
+  }
+  S.pending = false;
+  $("btRender").classList.remove("pending");
+  if (inFlight) { again = true; return; }
+  fire();
+}
+
+function neededImages() {
+  // `labels` is ALWAYS fetched, even with the overlay hidden: it is small and it is what the
+  // hover readout reverse-maps to a class name, which must work with the overlay off.
+  return ["real", "labels", S.view.mode];
+}
+function cfgHash() { return JSON.stringify(S.cfg); }
+/* A cache key must describe the state a request was SENT with, never the state at the
+   moment its response lands — otherwise the last drag frame is recorded as "already on
+   screen" and is never rendered.  keySnap() is taken once, next to the body. */
+function keySnap(roi) { return { base: S.src.id + "|z" + S.z + "|" + roi.join(","), cfg: cfgHash() }; }
+function keyOf(name, snap) {
+  return (name === "real" || name === "labels") ? snap.base : snap.base + "|" + snap.cfg;
+}
+
+async function fire() {
+  if (!S.src || !S.cfg || !S.ready) return;      // the preview needs the results of the measured nodes
+  inFlight = true; again = false;
+  const myGen = S.gen;
+  const roi = currentRoi();
+  const snap = keySnap(roi);
+  const need = neededImages();
+  const want = need.filter((n) => S.imgKey[n] !== keyOf(n, snap));
+
+  if (want.length === 0) {                  // nothing to ask for: state already on screen
+    inFlight = false;
+    if (again) fire(); else setStat("idle", "ok");
+    return;
+  }
+  // the preview is always the output of the flow diagram: the server renders through the measured nodes
+  const body = { source: S.src.id, z: S.z, roi: roi, want: want, config: S.cfg, pipeline: true };
+  if (S.lockLevels && S.levels) body.levels = { lo: S.levels.lo, hi: S.levels.hi };
+  if (S.levelEach) body.level_each = true;
+  setStat("render…", "busy");
+  const t0 = performance.now();
+  let resp = null, txt = null;
+  try {
+    const r = await fetch("/api/render", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 400));
+    resp = JSON.parse(txt);
+  } catch (e) {
+    setErr(String(e && e.message ? e.message : e));
+    renderStatusPanels();
+    inFlight = false;
+    if (again) fire();
+    return;
+  }
+  S.rtt = performance.now() - t0;
+  try {
+    if (myGen === S.gen) applyResponse(resp, roi, snap, body.want);
+  } catch (e) {                               // a page-side error must not leave inFlight true
+    setErr("page error after render: " + String(e && e.message ? e.message : e));
+  }
+  inFlight = false;
+  if (again) fire();
+  else setStat("idle", "ok");
+}
+
+/* what the right panel's header says about the preview: the slices rendered, the wedge filter, the transfer and the
+   amplitude of the noise field (cryo-ET); the output of the chain plus the declared structures (FIB-SEM) */
+function previewInfo() {
+  const p = S.pipeInfo; if (!p) return "—";
+  const nz = isNum(p.floor_scale) ? " · noise ×" + Number(p.floor_scale).toFixed(2) : "";
+  if (p.mode === "fibsem")
+    return "output of the chain" + (p.base_covers_view ? "" : " (view outside the window: class levels)")
+      + " + declared structures in " + (p.hosts || []).length + " classes" + nz;
+  const tr = p.transfer;
+  return "slices " + p.slab[0] + "–" + (p.slab[1] - 1)
+    + " · wedge filter: " + (p.wedge ? (p.wedge.profile === "synthetic" ? "declared range" : "measured profile") : "none")
+    + (tr ? " · transfer A " + Number(tr.A).toFixed(2) + ", knee " + Math.round(1 / tr.kh_A) + " Å, cutoff " + Math.round(1 / tr.kc_A) + " Å"
+            + (tr.w ? ", width " + Number(tr.w).toFixed(2) : "") : " · no transfer") + nz;
+}
+
+function applyResponse(resp, roi, snap, want) {
+  setErr("");
+  S.pipeInfo = resp.pipeline || null;
+  if (S.pipeInfo) trShow(S.pipeInfo.transfer || null);
+  // images ------------------------------------------------------------------
+  const imgs = resp.images || {};
+  if (S.lastRoi === null || roi.join(",") !== S.lastRoi.join(",")) {
+    // ROI changed: every cached image that was NOT re-sent is now geometrically stale
+    for (const k in S.imgKey) if (want.indexOf(k) < 0) delete S.imgKey[k];
+  }
+  // the server echoes the roi it actually used (it may clamp) — that, not our request, is
+  // what the returned pixels cover, so it is what the panels must be laid out with.
+  if (Array.isArray(resp.roi) && resp.roi.length === 4) roi = resp.roi.map(Number);
+  S.lastRoi = roi;
+  for (const name of ["real", "labels", "clean", "noisy", "noise"]) {
+    if (imgs[name]) {
+      IMG[name].src = imgs[name].indexOf("data:") === 0 ? imgs[name] : "data:image/png;base64," + imgs[name];
+      S.imgKey[name] = keyOf(name, snap);   // the state it was RENDERED with
+    }
+  }
+  if (resp.levels) S.levels = resp.levels;
+  if (resp.placement) S.placement = resp.placement;
+  S.warnings = resp.warnings || [];
+  if (resp.label_colors) { S.labelColors = resp.label_colors; _rgb2cls = null; }
+  applyVisibility(); layoutImages(); updateViewReadouts(); renderStatusPanels();
+  buildNoise(); placedLines();
+}
+
+/* ============================================================ visibility ======== */
+/* FETCHED != SHOWN. `labels` is always fetched (it drives the hover readout even with the
+   overlay hidden), so visibility must NOT be derived from neededImages(), or the label overlay
+   would always show. */
+function visibleImages() {
+  const vis = ["real"];
+  if (S.view.labels) vis.push("labels");
+  vis.push(S.view.mode);
+  return vis;
+}
+function applyVisibility() {
+  const need = visibleImages();
+  for (const k in IMG) IMG[k].classList.toggle("show", need.indexOf(k) >= 0 && !!IMG[k].getAttribute("src"));
+  IMG.labels.style.opacity = String(S.view.labOp);
+  const shownMode = need.indexOf("noise") >= 0 ? "noise" : (need.indexOf("noisy") >= 0 ? "noisy" : "clean");
+  $("hdrRenderTag").textContent = "preview · " + shownMode;
+  $("btClean").setAttribute("aria-pressed", String(shownMode === "clean"));
+  $("btNoisy").setAttribute("aria-pressed", String(shownMode === "noisy"));
+  $("btNoise").setAttribute("aria-pressed", String(shownMode === "noise"));
+  const lv = S.levels;
+  $("levV").textContent = lv ? "lev " + fmt(lv.lo, 1) + " → " + fmt(lv.hi, 1) : "lev —";
+  $("hdrReal").textContent = S.src ? "z " + S.z : "—";
+  const pi = previewInfo(); $("hdrRender").textContent = pi; $("hdrRender").title = pi;
+}
+
+/* ====================================================== status and placement ==== */
+function renderStatusPanels() {
+  const tb = $("tstat");
+  tb.textContent = S.rtt === null ? "—" : (S.rtt >= 1000 ? (S.rtt / 1000).toFixed(1) + " s" : fmt(S.rtt, 0) + " ms");
+  tb.className = "badge";
+  drawPlacement();
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+/* a population whose spheres did not fit: fewer placed than requested, beyond those removed where another population's objects sit */
+function noFit(p) {
+  if (p.infeasible === true) return true;
+  if (!(isNum(p.requested) && p.requested > 0 && isNum(p.placed))) return false;
+  const lost = isNum(p.rejected_cross_spec) ? p.rejected_cross_spec : 0;
+  return (p.placed + lost) / p.requested < 0.98;
+}
+/* a placement warning of the renderer without its class/kind prefix (the table row names both) */
+function warnText(w) {
+  return String(w).split(" | ").map((m) => m.replace(/^\S+\/\w+:\s*/, "")
+    .replace("delivered coverage", "covered fraction")
+    .replace(" -- spheres are clipped to the host class, so a thin class receives much less texture than asked", ": the spheres are clipped at the class boundary, so a thin class receives less than requested")).join("; ");
+}
+
+/* the requested and the placed count of every object population at the shown slice, as the last preview reported them */
+function drawPlacement() {
+  const host = $("placeBody");
+  const rows = S.placement || [];
+  if (!rows.length) { host.innerHTML = '<div class="hint">no object population declared</div>'; return; }
+  let h = '<table class="t"><thead><tr><th>class</th><th>population</th><th>radius nm</th><th>requested</th><th>placed</th><th>%</th></tr></thead><tbody>';
+  const msgs = [], nm = (S.cfg && S.cfg.nm_per_px) || 1;
+  for (const p of rows) {
+    const req = isNum(p.requested) ? p.requested : null, got = isNum(p.placed) ? p.placed : null;
+    const ratio = (req && got !== null) ? got / req : null;
+    const bad = noFit(p);
+    const cname = displayName(String(p["class"] || p.cls || "?"));
+    h += "<tr" + (bad ? ' class="bad"' : "") + "><td>" + esc(cname) + "</td><td>" + esc(p.kind || "?") + "</td><td>"
+      + (p.r_px ? fmt(p.r_px[0] * nm, 1) + "–" + fmt(p.r_px[1] * nm, 1) : "—") + "</td><td>"
+      + (req === null ? "—" : req) + "</td><td>" + (got === null ? "—" : got) + "</td><td>" + (ratio === null ? "—" : fmt(100 * ratio, 1)) + "</td></tr>";
+    if (p.warning) msgs.push("⚠ " + cname + ", " + (p.kind || "?") + ": " + warnText(p.warning));
+    else if (bad) msgs.push("⚠ " + cname + ", " + (p.kind || "?") + ": placed " + got + " of " + req + ". The spheres do not fit: lower the coverage or the radius, or allow overlap.");
+  }
+  h += "</tbody></table>";
+  const shown = rows.map((p) => p.warning || "").join(" | ");
+  for (const w of (S.warnings || [])) if (shown.indexOf(w) < 0) msgs.push("⚠ " + warnText(w));
+  if (msgs.length) h += '<div id="warn">' + esc(msgs.join("\n")) + "</div>";
+  host.innerHTML = h;
+}
+
+/* ------------------------------------------------------- hover: which class? ---- */
+/* The labels PNG is decoded once into an offscreen canvas at NATURAL resolution and sampled
+   there, so CSS scaling/smoothing can never shift or blend the colour we look up. The RGB ->
+   class map is the server's own overlay LUT (class_colors), so the answer cannot disagree with
+   what is painted or with the sidebar swatch. */
+const _labCv = document.createElement("canvas");
+let _labCtx = null, _labSrc = "", _rgb2cls = null;
+
+function _syncLabelCanvas() {
+  const im = $("imgLabels");
+  if (!im || !im.naturalWidth || im.src === _labSrc) return;
+  _labCv.width = im.naturalWidth; _labCv.height = im.naturalHeight;
+  _labCtx = _labCv.getContext("2d", { willReadFrequently: true });
+  _labCtx.imageSmoothingEnabled = false;
+  try { _labCtx.drawImage(im, 0, 0); _labSrc = im.src; } catch (e) { _labCtx = null; }
+}
+function _buildRgbMap() {
+  _rgb2cls = {};
+  const lc = S.labelColors || {};
+  for (const name in lc) {
+    const c = lc[name];
+    if (c && c.length >= 3) _rgb2cls[c[0] + "," + c[1] + "," + c[2]] = name;
+  }
+}
+/* GEOMETRY comes from a VISIBLE image, PIXELS come from the labels image.
+   `.pview img` is display:none unless it carries .show, so a hidden overlay has a 0x0
+   bounding rect and cannot give the geometry. Every img in a panel is an absolutely-positioned
+   overlay with identical geometry, so any shown one will do. */
+function classAt(clientX, clientY, panel) {
+  const im = $("imgLabels");
+  if (!im || !im.naturalWidth) return null;
+  let geo = null;
+  const host = panel || document.getElementById("viewL");
+  for (const cand of host.querySelectorAll("img.show")) {
+    const rr = cand.getBoundingClientRect();
+    if (rr.width > 0 && rr.height > 0) { geo = rr; break; }
+  }
+  if (!geo) {                       // nothing shown in this panel: fall back to the other one
+    for (const cand of document.querySelectorAll(".pview img.show")) {
+      const rr = cand.getBoundingClientRect();
+      if (rr.width > 0 && rr.height > 0) { geo = rr; break; }
+    }
+  }
+  if (!geo) return null;
+  const r = geo;
+  const x = Math.floor((clientX - r.left) / r.width * im.naturalWidth);
+  const y = Math.floor((clientY - r.top) / r.height * im.naturalHeight);
+  if (x < 0 || y < 0 || x >= im.naturalWidth || y >= im.naturalHeight) return null;
+  _syncLabelCanvas();
+  if (!_labCtx) return null;
+  if (!_rgb2cls) _buildRgbMap();
+  let d;
+  try { d = _labCtx.getImageData(x, y, 1, 1).data; } catch (e) { return null; }
+  return { cls: _rgb2cls[d[0] + "," + d[1] + "," + d[2]] || null, x: x, y: y };
+}
+function onHover(ev) {
+  const el = $("hoverCls");
+  if (!el) return;
+  const hit = classAt(ev.clientX, ev.clientY, ev.currentTarget);
+  if (!hit) { el.textContent = ""; el.style.background = "transparent"; return; }
+  const roi = S.lastRoi || [0, 0, 0, 0];
+  const gx = (roi[0] | 0) + hit.x, gy = (roi[1] | 0) + hit.y;
+  if (!hit.cls) { el.textContent = "· (" + gx + "," + gy + ")"; el.style.background = "transparent"; return; }
+  el.textContent = hit.cls + "  (" + gx + "," + gy + ")";
+  const c = (S.labelColors || {})[hit.cls];
+  el.style.background = c ? "rgba(" + c[0] + "," + c[1] + "," + c[2] + ",0.30)" : "transparent";
+}
+for (const id of ["viewL", "viewR"]) {
+  const v = document.getElementById(id);
+  if (v) {
+    v.addEventListener("mousemove", onHover);
+    v.addEventListener("mouseleave", () => {
+      const el = $("hoverCls"); if (el) { el.textContent = ""; el.style.background = "transparent"; }
+    });
+  }
+}
+
+/* ============================================================ control factory === */
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+
+/* A slider + a two-way-bound numeric box.
+   oninput  -> render only when S.liveDrag is on (coalesced)
+   onchange -> schedule (release)                                                  */
+function sliderRow(label, opts, get, set) {
+  const row = el("div", "row");
+  row.appendChild(el("div", "n", label)).title = opts.title || label;
+  const r = document.createElement("input"); r.type = "range";
+  r.min = opts.min; r.max = opts.max; r.step = opts.step; r.value = String(get());
+  const n = document.createElement("input"); n.type = "number";
+  n.min = opts.min; n.max = opts.max; n.step = opts.step; n.value = String(round(get(), opts.dec));
+  const dec = opts.dec === undefined ? 3 : opts.dec;
+  function round(v, d) { const f = Math.pow(10, d === undefined ? 3 : d); return Math.round(v * f) / f; }
+  function apply(v, fromNum) {
+    // An <input type="number"> reads "" when it holds an invalid character, and +"" is 0, which
+    // is finite. A zero radius sends the derived object count to the candidate ceiling and makes
+    // requests very slow. Treat blank/invalid as "no change", never as zero.
+    if (v === "" || v === null || v === undefined) { row._sync(); return; }
+    v = +v; if (!isFinite(v)) { row._sync(); return; }
+    if (opts.clampHard !== false) v = clamp(v, +opts.min, +opts.max);
+    set(v); touch();
+    if (!fromNum) n.value = String(round(v, dec)); else r.value = String(v);
+  }
+  // `input` fires continuously while dragging, `change` once on release. With liveDrag off we
+  // still update the number box on every input (so the readout tracks the handle) but only
+  // REQUEST a render on release.
+  r.addEventListener("input", () => { apply(r.value, false); if (S.liveDrag) schedule(); });
+  r.addEventListener("change", () => { apply(r.value, false); schedule(); });
+  n.addEventListener("input", () => { apply(n.value, true); if (S.liveDrag) schedule(); });
+  n.addEventListener("change", () => { apply(n.value, true); schedule(); });
+  row.appendChild(r); row.appendChild(n);
+  row._sync = () => { r.value = String(get()); n.value = String(round(get(), dec)); };
+  return row;
+}
+
+function numRow(label, opts, get, set) {
+  const row = el("div", "row2 k");
+  row.appendChild(el("span", "n", label)).style.color = "var(--fg2)";
+  const n = document.createElement("input"); n.type = "number";
+  if (opts.min !== undefined) n.min = opts.min;
+  if (opts.max !== undefined) n.max = opts.max;
+  n.step = opts.step === undefined ? 1 : opts.step;
+  n.value = String(get());
+  n.addEventListener("input", () => { const v = +n.value; if (isFinite(v)) { set(v); touch(); schedule(); } });
+  n.addEventListener("change", () => { const v = +n.value; if (isFinite(v)) { set(v); touch(); schedule(); } });
+  row.appendChild(n);
+  if (opts.after) row.appendChild(el("span", "hint", opts.after));
+  return row;
+}
+
+function checkRow(label, get, set, title) {
+  const w = el("label", "grp");
+  const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!get();
+  c.addEventListener("change", () => { set(c.checked); touch(); schedule(); });
+  w.appendChild(c); w.appendChild(el("span", "lbl", label));
+  if (title) w.title = title;
+  w._input = c;
+  return w;
+}
+
+function touch() { S.cfgPristine = false; }
+
+/* ============================================================ sidebar =========== */
+/* Fallback default object populations for the "add population" buttons. These are starting
+   values only; every field is editable per population in the UI. */
+const DEF_POP_FALLBACK = {
+  /* small and large radii do not overlap, so the two presets paint different objects. */
+  small: { kind: "small", enabled: true, coverage: 0.015, r_nm: [1, 4], contrast: -12.0, min_sep_nm: 5.5 },
+  large: { kind: "large", enabled: true, coverage: 0.004, r_nm: [10, 18], contrast: -6.0, min_sep_nm: 30.8 },
+};
+function defPop(kind) {
+  const od = (S.src && S.src.object_defaults) || null;
+  if (od && od[kind]) {
+    const d = od[kind];
+    return { kind: kind, enabled: true, coverage: d.coverage, r_nm: (d.r_nm || []).slice(),
+             contrast: d.contrast, min_sep_nm: Math.round(2.2 * ((d.r_nm[0] + d.r_nm[1]) / 2) * 100) / 100,
+             gap_nm: 0.0, cluster_frac: d.cluster_frac || 0, cluster_r_nm: d.cluster_r_nm || 0 };
+  }
+  return deepCopy(DEF_POP_FALLBACK[kind]);
+}
+
+function modality() { return (S.session && S.session.modality) || (S.cfg && S.cfg.session && S.cfg.session.modality) || null; }
+function roleOf(name) { return (S.cfg && S.cfg.roles && S.cfg.roles[name]) || null; }
+function displayName(name) { const n = S.cfg && S.cfg.class_names && S.cfg.class_names[name]; return n ? n : name; }
+function isDouble(name) {   // a membrane class flagged as a double membrane labeled as one band
+  const d = (S.cfg && S.cfg.double_membrane) || [];
+  const id = name === "background" ? 0 : +name;
+  return d.indexOf(id) >= 0;
+}
+
+function buildSidebar() {
+  buildNoise();
+  buildTransfer();
+  buildRecipe();
+  const host = $("classes");
+  const openState = {};
+  for (const d of host.querySelectorAll("details.sec")) openState[d.dataset.cls] = d.open;
+  host.innerHTML = "";
+  if (!S.cfg) return;
+  const names = Object.keys(S.cfg.classes || {});
+  const fr = {};
+  for (const c of (S.src && S.src.classes) || []) fr[c.name] = c;
+  for (const name of names) host.appendChild(classSection(name, S.cfg.classes[name], fr[name], openState[name]));
+  const roles = S.cfg.roles || {};
+  const n = names.filter((k) => roles[k] && roles[k] !== "generic" && roles[k] !== "other").length;
+  $("secClassesHint").textContent = names.length + " classes" + (n ? ", " + n + " with a role" : "");
+  placedLines();
+}
+
+/* the transfer section (cryo-ET only); hidden for FIB-SEM (no wedge, no transfer) */
+function buildTransfer() {
+  const d = $("secTransfer"); const mod = modality();
+  d.style.display = mod === "cryoet" ? "" : "none";
+  const h = $("secTransferHint");
+  if (mod !== "cryoet") { h.textContent = ""; return; }
+  const tr = S.cfg && S.cfg.transfer;
+  h.textContent = tr && tr.off ? "off" : (tr && isFinite(tr.kc_A) ? "A " + fmt(tr.A, 2) + " · " + Math.round(1 / tr.kh_A) + " / " + Math.round(1 / tr.kc_A) + " Å" : "measured entry");
+  const td = S.session && S.session.transfer_decision; const rl = $("trRule");
+  const tl = S.session && S.session.tilt;
+  const src = { table: "stored", typed: "declared", detected: "measured" };
+  const wedge = tl ? "wedge filter: tilt axis " + tl.axis + (tl.tilt_range ? ", range " + tl.tilt_range.map((v) => Math.round(v)).join(" … ") + "°" : "")
+                     + " (" + (src[tl.source] || tl.source || "stored") + ")" : "";
+  if (td) {
+    rl.textContent = (wedge ? wedge + "\n" : "")
+      + "transfer rule: " + (td.on ? "applied" : "not applied") + (td.decided_by === "table" ? " (stored decision)" : "") + "\n"
+      + "R² with the wedge filter alone " + fmt(td.r2_baseline, 3) + ", with the transfer " + fmt(td.r2, 3)
+      + "\nexplained fraction f = " + fmt(td.fraction, 2) + " (applied from " + td.threshold + ")"
+      + "\nthe on / off button below overrides the rule";
+  } else rl.textContent = wedge;
+}
+
+/* the chain section (FIB-SEM only): every step of the chain with its switch, classes, explanation and the measured result;
+   'run chain again' stores the switches and reruns the chain (the measured-nodes page). */
+function buildRecipe() {
+  const d = $("secRecipe"); const mod = modality();
+  d.style.display = mod === "fibsem" ? "" : "none";
+  const b = $("recipeBody"); const rv = S.session && S.session.recipe;
+  if (mod !== "fibsem") { $("secRecipeHint").textContent = ""; return; }
+  if (!rv || !rv.steps || !rv.steps.length) { $("secRecipeHint").textContent = "not run"; b.innerHTML = '<div class="hint">the chain has not run yet: confirm the class page to run the measured nodes.</div>'; return; }
+  const on = rv.steps.filter((s) => s.enabled && !s.donor).length;
+  $("secRecipeHint").textContent = on + " / " + rv.steps.filter((s) => !s.donor).length + " on";
+  b.innerHTML = "";
+  const info = el("div", "hint", "small dots and slow field only for classes of at least " + rv.min_voxels_dots + " voxels. Switch a step off and run the chain again."); info.style.whiteSpace = "normal";
+  info.style.marginBottom = "4px"; b.appendChild(info);
+  for (const st of rv.steps) {
+    const row = el("div", "rstep" + (st.enabled ? "" : " off"));
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!st.enabled; cb.disabled = !!st.donor; cb.dataset.step = st.step;
+    cb.title = st.donor ? "a step of the donor rule follows from the texture steps and has no switch" : "switch this step on or off; 'run chain again' applies it";
+    cb.addEventListener("change", () => { st.enabled = cb.checked; row.classList.toggle("off", !cb.checked); S.recipeDirty = true; $("btRecipeRun").classList.add("pending"); });
+    row.appendChild(cb);
+    const nm = el("div", "rn"); nm.appendChild(el("span", null, st.step + " · " + st.tool)); nm.appendChild(el("span", "cls", (st.classes || []).map((c) => displayName(String(c))).join(", ")));
+    nm.title = (st.explain || "") + (st.args && st.args.length ? "\nargs: " + st.args.join(" ") : "");
+    row.appendChild(nm);
+    const rs = el("div", "rs", st.skipped ? "skipped: " + st.skipped : (st.summary || (st.ran ? "ran" : "not run yet")));
+    row.appendChild(rs); b.appendChild(row);
+  }
+  const foot = el("div", "row2"); foot.style.marginTop = "6px";
+  const bt = el("button", null, "run chain again"); bt.id = "btRecipeRun"; bt.title = "store the switches and run the chain again from the base (minutes to hours; the measured-nodes page shows the progress)";
+  bt.addEventListener("click", recipeRerun); foot.appendChild(bt);
+  const bt2 = el("button", "mini", "refresh"); bt2.title = "reload the steps and their records"; bt2.addEventListener("click", recipeRefresh); foot.appendChild(bt2);
+  b.appendChild(foot);
+}
+async function recipeRefresh() {
+  if (!S.src) return;
+  try {
+    const r = await fetch("/api/recipe?source=" + encodeURIComponent(S.src.id)); const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 200));
+    if (S.session) S.session.recipe = JSON.parse(txt); buildRecipe();
+  } catch (e) { ioMsg("chain: " + String(e.message || e), true); }
+}
+async function recipeRerun() {
+  if (!S.src || !(S.session && S.session.recipe)) return;
+  const en = {}; for (const st of S.session.recipe.steps) if (!st.donor) en[st.step] = !!st.enabled;
+  try {
+    const r = await fetch("/api/recipe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: S.src.id, enabled: en, rerun: true }) });
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 200));
+    S.recipeDirty = false;
+    prepareStart(false, true);
+  } catch (e) { ioMsg("chain: " + String(e.message || e), true); }
+}
+
+/* the noise field section: what the field is made from and its amplitude; the field has no controls */
+function buildNoise() {
+  const b = $("noiseBody"); b.innerHTML = "";
+  if (!S.src) return;
+  const p = S.pipeInfo, nm = S.src.noise_model || {};
+  const crop = ((S.src.files && S.src.files.noise) || "").split("/").pop();
+  const lines = ["noise-only crop: " + (crop || "—") + (isNum(nm.sd) ? " (sd " + fmt(nm.sd, 2) + ")" : "")];
+  if (p && isNum(p.floor_scale)) {
+    lines.push("amplitude: crop × " + fmt(p.floor_scale, 3) + ", matched to the noise level of the real window");
+    if (isNum(p.emp_sd)) lines.push("sd of the noise field: " + fmt(p.emp_sd, 2));
+  } else lines.push("amplitude: shown after the first preview");
+  $("secNoiseHint").textContent = p && isNum(p.floor_scale) ? "×" + fmt(p.floor_scale, 2) : "";
+  const l = el("div", "hint", lines.join("\n")); l.style.whiteSpace = "pre-wrap"; b.appendChild(l);
+  const h = el("div", "hint", "The noise field is Gaussian noise with the 3-D spectrum of the noise-only crop. It is added to the clean volume at the same strength in every class.");
+  h.style.whiteSpace = "normal"; h.style.marginTop = "4px"; b.appendChild(h);
+}
+
+function classSection(name, cc, meas, open) {
+  const d = el("details", "sec"); d.dataset.cls = name;
+  d.open = open === undefined ? false : open;
+  const s = el("summary");
+  s.appendChild(el("span", "swatch")).style.background = classColor(name);
+  const dn = displayName(name);
+  s.appendChild(el("span", null, dn));
+  if (dn !== name) s.appendChild(el("span", "hint", name)).title = "label id";
+  const role = roleOf(name);
+  if (role && role !== "generic") { const rb = el("span", "rolebadge", role); rb.title = "the role of the class (class page)"; s.appendChild(rb); }
+  if (isDouble(name)) { const mb = el("span", "rolebadge mito", "double"); mb.title = "double membrane: processed separately, with the double-membrane tool and the texture tool at half strength"; s.appendChild(mb); }
+  const f = el("span", "frac", meas && isNum(meas.frac) ? (100 * meas.frac).toFixed(2) + "%" : "—");
+  f.title = "share of the voxels of the label volume in this class";
+  s.appendChild(f);
+  d.appendChild(s);
+
+  const b = el("div", "body");
+
+  // class level --------------------------------------------------------------
+  // The range, step and decimals come from the source's measured percentiles (value_range), not
+  // a fixed 0..255: volumes differ in range and sign, and a small range needs a finer step.
+  const vr0 = (S.src && S.src.value_range) || { min: 0, max: 255, step: 0.1, dec: 1 };
+  // the slider always reaches the class's current level (the solved levels of cryo-ET can sit far outside the real's range)
+  const vmarg = 0.1 * (vr0.max - vr0.min);
+  const vr = Object.assign({}, vr0, { min: Math.min(vr0.min, isNum(cc.intensity) ? cc.intensity - vmarg : vr0.min), max: Math.max(vr0.max, isNum(cc.intensity) ? cc.intensity + vmarg : vr0.max) });
+  b.appendChild(sliderRow("level", { min: vr.min, max: vr.max, step: vr.step, dec: vr.dec,
+      clampHard: false,
+      title: "the class level: the grey value at which the class is rendered before objects, membranes and texture are added. "
+           + "The range is the measured grey range of this volume (" + fmt(vr.min, vr.dec) + " … " + fmt(vr.max, vr.dec) + ")." },
+    () => cc.intensity, (v) => { cc.intensity = v; }));
+  if (meas && (isNum(meas.mean) || isNum(meas.sd))) {
+    const h = el("div", "row2");
+    h.appendChild(el("span", "hint", "measured mean " + fmt(meas.mean, 2) + "  sd " + fmt(meas.sd, 2))).title =
+      "mean and standard deviation of the class in the raw volume";
+    const bt = el("button", "mini", "= mean");
+    bt.title = "set the level to the measured class mean";
+    bt.addEventListener("click", () => { cc.intensity = meas.mean; touch(); buildSidebar(); schedule(); });
+    h.appendChild(bt); b.appendChild(h);
+  }
+
+  // texture field (FIB-SEM only: the cryo-ET clean volume is rendered without it) ------------
+  if (modality() !== "cryoet") {
+  const sm = el("div", "sub");
+  const smh = el("div", "subhdr");
+  smh.appendChild(el("span", "k", "texture field"));
+  const smc = checkRow("on", () => cc.smooth.enabled, (v) => { cc.smooth.enabled = v; sm.classList.toggle("off", !v); });
+  smh.appendChild(smc);
+  sm.appendChild(smh);
+  sm.title = "a random field added inside the class. It starts switched off, because the chain has already added a texture.";
+  sm.classList.toggle("off", !cc.smooth.enabled);
+  sm.appendChild(sliderRow("strength", { min: 0, max: 5, step: 0.01, dec: 2, title: "strength of the texture field: its standard deviation in grey units" },
+    () => cc.smooth.sd, (v) => { cc.smooth.sd = v; }));
+  sm.appendChild(sliderRow("slope", { min: -6, max: 6, step: 0.01, dec: 2, title: "spectral slope of the texture field" },
+    () => cc.smooth.a, (v) => { cc.smooth.a = v; }));
+  sm.appendChild(sliderRow("corner", { min: 0.001, max: 0.5, step: 0.001, dec: 3, title: "corner frequency of the texture field, cyc/px" },
+    () => cc.smooth.kc, (v) => { cc.smooth.kc = v; }));
+  if (cc.smooth.b === undefined) cc.smooth.b = 2.0;
+  sm.appendChild(sliderRow("roll-off", { min: 0.1, max: 8, step: 0.01, dec: 2, title: "how sharply the spectrum falls above the corner frequency" },
+    () => cc.smooth.b, (v) => { cc.smooth.b = v; }));
+  sm.appendChild(numRow("seed", { step: 1 }, () => cc.smooth.seed, (v) => { cc.smooth.seed = Math.round(v); }));
+  b.appendChild(sm);
+  }
+
+  // membrane -----------------------------------------------------------------
+  /* a shell at the boundary of the class: the geometry comes from the labels, so the controls
+     are the thickness, the contrast and, optionally, which neighbouring classes it borders. The
+     class mean stays at its level, as with the objects and the texture field. */
+  if (!cc.membrane) cc.membrane = { enabled: false, thickness_nm: 8.0, contrast: -10.0, neighbors: null };
+  if (cc.membrane.enabled) {
+  const mb = el("div", "sub");
+  const mbh = el("div", "subhdr");
+  mbh.appendChild(el("span", "k", "membrane"));
+  const mbsp = el("span", "sp");
+  const mbdel = el("button", "mini", "\u00d7"); mbdel.title = "remove the membrane";
+  mbdel.addEventListener("click", () => { cc.membrane.enabled = false; touch(); buildSidebar(); schedule(); });
+  mbsp.appendChild(mbdel); mbh.appendChild(mbsp);
+  mb.appendChild(mbh);
+  mb.appendChild(sliderRow("thickness", { min: 0.5, max: 60, step: 0.5, dec: 1, title: "thickness of the membrane in nm, measured inward from the class boundary" },
+    () => cc.membrane.thickness_nm, (v) => { cc.membrane.thickness_nm = v; }));
+  mb.appendChild(sliderRow("contrast", { min: -contrastSpan(), max: contrastSpan(), step: 0.1, dec: 1, clampHard: false, title: "contrast of the membrane: its offset in grey units from the class level (negative = dark). The slider spans the grey range of this volume; larger values can be typed." },
+    () => cc.membrane.contrast, (v) => { cc.membrane.contrast = v; }));
+  {
+    const row = el("div", "row2");
+    row.appendChild(el("span", "n", "neighbours")).style.color = "var(--fg2)";
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.style.width = "150px";
+    inp.placeholder = "any";
+    inp.title = "the classes at whose border the membrane is drawn, as label ids separated by commas; empty = every other class";
+    inp.value = (cc.membrane.neighbors || []).join(",");
+    inp.addEventListener("change", () => {
+      const v = inp.value.split(",").map(x => x.trim()).filter(Boolean);
+      cc.membrane.neighbors = v.length ? v : null;
+      touch(); schedule();
+    });
+    row.appendChild(inp);
+    mb.appendChild(row);
+  }
+  b.appendChild(mb);
+  }
+
+  // object populations -------------------------------------------------------
+  cc.objects = cc.objects || [];
+  cc.objects.forEach((p, i) => b.appendChild(popBlock(name, cc, p, i)));
+
+  const add = el("div", "row2");
+  for (const kind of ["small", "large"]) {
+    const has = (cc.objects || []).some((q) => (q.kind || "") === kind);
+    const bt = el("button", "mini", has ? kind + " \u2713" : "+ " + kind);
+    // ONE population of each kind per class, so it is clear which one is being edited;
+    // remove with the row's x button.
+    if (has) {
+      bt.disabled = true;
+      bt.title = "this class already has a " + kind + " population; remove it with × to add a new one";
+      bt.classList.add("off");
+      add.appendChild(bt);
+      continue;
+    }
+    bt.addEventListener("click", () => {
+      const p = defPop(kind);
+      p.seed = 1 + Math.floor(Math.random() * 99999);
+      cc.objects.push(p); touch(); buildSidebar();
+      const dd = $("classes").querySelector('details[data-cls="' + cssEsc(name) + '"]');
+      if (dd) dd.open = true;
+      schedule();
+    });
+    add.appendChild(bt);
+  }
+  {
+    // the membrane joins the same row of buttons: one membrane per class, added like a population
+    const has = !!(cc.membrane && cc.membrane.enabled);
+    const bt = el("button", "mini", has ? "membrane \u2713" : "+ membrane");
+    if (has) {
+      bt.disabled = true;
+      bt.classList.add("off");
+      bt.title = "this class already has a membrane; remove it with \u00d7";
+    } else {
+      bt.addEventListener("click", () => {
+        cc.membrane.enabled = true;
+        touch(); buildSidebar();
+        const dd = $("classes").querySelector('details[data-cls="' + cssEsc(name) + '"]');
+        if (dd) dd.open = true;
+        schedule();
+      });
+    }
+    add.appendChild(bt);
+  }
+  b.appendChild(add);
+  d.appendChild(b);
+  return d;
+}
+
+function popBlock(cname, cc, p, idx) {
+  const w = el("div", "sub");
+  const h = el("div", "subhdr");
+  h.appendChild(el("span", "k", p.kind || "object"));
+  const c = checkRow("on", () => p.enabled, (v) => { p.enabled = v; w.classList.toggle("off", !v); });
+  h.appendChild(c);
+  const sp = el("span", "sp");
+  const del = el("button", "mini", "×"); del.title = "remove this population";
+  del.addEventListener("click", () => { cc.objects.splice(idx, 1); touch(); buildSidebar(); schedule(); });
+  sp.appendChild(del); h.appendChild(sp);
+  w.appendChild(h);
+  w.classList.toggle("off", !p.enabled);
+
+  if (p.coverage === undefined && p.density !== undefined) p.coverage = p.density;  // tolerate old configs
+  w.appendChild(sliderRow("coverage", { min: 0, max: 1.5, step: 0.001, dec: 3, clampHard: false, title: "the fraction of the class volume that the spheres are asked to cover. Spheres that may not overlap fill at most a fraction of about 0.3 to 0.4 when placed at random; the requested and the placed count are shown below. With overlap on, a coverage c fills about 1 − exp(−c) of the class." },
+    () => p.coverage, (v) => { p.coverage = v; }));
+  w.appendChild(checkRow("overlap", () => !!p.overlap, (v) => { p.overlap = v; })).title = "lift the no-overlap rule for this population: its spheres may overlap each other and the spheres of other populations. For populations that are meant to be packed, such as ribosomes in the cytosol.";
+
+  const rr = el("div", "row2 k");
+  rr.appendChild(el("span", "n", "radius nm")).style.color = "var(--fg2)"; rr.title = "the range from which the radius of every sphere is drawn, in nm";
+  const pr = el("div", "pair");
+  const r0 = document.createElement("input"); r0.type = "number"; r0.step = "0.1"; r0.min = "0"; r0.value = String(p.r_nm[0]);
+  const r1 = document.createElement("input"); r1.type = "number"; r1.step = "0.1"; r1.min = "0"; r1.value = String(p.r_nm[1]);
+  const bind = (inp, i) => {
+    inp.addEventListener("input", () => { const v = +inp.value; if (isFinite(v)) { p.r_nm[i] = v; touch(); updPxHint(); schedule(); } });
+    inp.addEventListener("change", () => { schedule(); });
+  };
+  bind(r0, 0); bind(r1, 1);
+  pr.appendChild(r0); pr.appendChild(el("span", "hint", "–")); pr.appendChild(r1);
+  rr.appendChild(pr);
+  const pxh = el("span", "hint", "");
+  rr.appendChild(pxh); w.appendChild(rr);
+  function updPxHint() {
+    const s = S.cfg ? S.cfg.nm_per_px : 1;
+    pxh.textContent = "= " + fmt(p.r_nm[0] / s, 2) + "–" + fmt(p.r_nm[1] / s, 2) + " px";
+  }
+  updPxHint();
+
+  const cspan = contrastSpan();
+  w.appendChild(sliderRow("contrast", { min: -cspan, max: cspan, step: 0.1, dec: 1, clampHard: false, title: "contrast of the objects: a positive or negative offset in grey units from the level of their class. The slider spans the grey range of this volume; larger values can be typed." },
+    () => p.contrast, (v) => { p.contrast = v; }));
+  w.appendChild(sliderRow("distance", { min: 0, max: 200, step: 0.5, dec: 1, title: "minimum distance between the centres of two spheres, in nm" },
+    () => p.min_sep_nm, (v) => { p.min_sep_nm = v; }));
+  w.appendChild(numRow("seed", { step: 1 }, () => p.seed, (v) => { p.seed = Math.round(v); }));
+
+  // the requested and the placed count of this population, filled from the last preview (placedLines)
+  const t = el("div", "hint placed"); t.dataset.cls = cname; t.dataset.kind = p.kind || "";
+  t.dataset.nth = p.enabled ? String(cc.objects.slice(0, idx).filter((q) => q.enabled && (q.kind || "") === (p.kind || "")).length) : "-1";
+  w.appendChild(t);
+  return w;
+}
+
+/* the line under every population: placed / requested at the shown slice, from the last preview */
+function placedLines() {
+  for (const t of document.querySelectorAll("#classes .placed")) {
+    const pl = (S.placement || []).filter((q) => (q["class"] === t.dataset.cls) && (q.kind === t.dataset.kind))[+t.dataset.nth];
+    if (!pl) { t.textContent = ""; continue; }
+    const ratio = (isNum(pl.requested) && pl.requested > 0 && isNum(pl.placed)) ? pl.placed / pl.requested : null;
+    const bad = noFit(pl);
+    t.textContent = "placed " + pl.placed + " of " + pl.requested + (ratio === null ? "" : "  (" + (100 * ratio).toFixed(1) + "%)") + (bad ? "  ⚠ the spheres do not fit" : "")
+      + (isNum(pl.rejected_cross_spec) && pl.rejected_cross_spec > 0 ? "  (" + pl.rejected_cross_spec + " removed where objects of another population sit)" : "");
+    t.style.color = bad ? "var(--warn)" : "";
+  }
+}
+
+function cssEsc(s) { return String(s).replace(/["\\]/g, "\\$&"); }
+function contrastSpan() {
+  // the range of the contrast sliders of objects and membranes: the measured grey range of the volume (value_range),
+  // so that a structure can be made visible through the noise on any grey scale; 60 when no range is known
+  const vr = (S.src && S.src.value_range) || null;
+  const span = vr && isNum(vr.min) && isNum(vr.max) ? Math.abs(vr.max - vr.min) : 60;
+  return Math.max(10, Math.round(span));
+}
+function classColor(name) {
+  // the server's overlay LUT, keyed BY CLASS NAME (not by label id), so a class with several
+  // label ids gets one swatch that matches all of its painted area.
+  const rgb = (S.labelColors && S.labelColors[name]) ? S.labelColors[name] : null;
+  if (rgb && rgb.length >= 3) return "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
+  let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
+  return "hsl(" + h + ",62%,55%)";
+}
+
+/* ============================================================ sources / config == */
+/* There is NO client-side default_config.  render_layers.default_config() is the only one:
+   it measures the source, carries every seed, the smooth sd as a FRACTION of the measured
+   texture and the provenance map.
+   A source that will not load is therefore an ABORT, not a fallback: the previous source stays
+   selected, its config and its images are untouched, and the picker is put back.            */
+function abortSelect(msg) {
+  setErr(msg);
+  setStat("volume not loaded", "err");
+  renderStatusPanels();
+  return false;
+}
+
+/* Install a source detail payload (from /api/open) into the UI. The server owns the per-class
+   measurements and the default_config; a payload missing either is an ABORT, not a fallback. */
+function installSource(src, keepConfig) {
+  if (!src.classes || !src.classes.length)
+    return abortSelect("/api/open returned no per-class measurements — the server must send " +
+      "classes:[{name,frac,mean,sd}]. Source NOT opened.");
+  if (!keepConfig && !(src.default_config && src.default_config.classes))
+    return abortSelect("/api/open returned no default_config — the server owns the defaults. " +
+      "Source NOT opened.");
+  S.src = src;
+  S.imgKey = {}; S.lastRoi = null; S.placement = []; S.pipeInfo = null; S.ready = false;
+  S.labelColors = null; _rgb2cls = null;            // the colour -> class map belongs to the source that is open
+  // a new source does not inherit the result of the previous one's label alignment test
+  $("alignBody").innerHTML = '<div class="hint">not tested</div>';
+  for (const k in IMG) { IMG[k].removeAttribute("src"); IMG[k].classList.remove("show"); }
+  S.session = src.session || null;
+  const sname = S.session ? S.session.display_name : (src.label || src.id);
+  $("sessInfo").textContent = sname + (S.session ? " · " + (S.session.modality === "cryoet" ? "cryo-ET" : "FIB-SEM") : "");
+  $("srcInfo").textContent = JSON.stringify(src.shape || []) + " · " + fmt(src.nm_per_px, 3) + " nm/px · " + ((src.classes || []).length || src.n_classes || 0) + " cls"
+    + (S.session && S.session.kind === "session" ? " · session " + S.session.volume + " (" + S.session.status + ")" : "");
+  $("btClasses").disabled = false;
+  jobsResume();
+  const nz = nZ();
+  $("zRange").max = String(Math.max(0, nz - 1)); $("zNum").max = String(Math.max(0, nz - 1));
+  $("zMax").textContent = "/ " + (nz - 1);
+  S.z = clamp(Math.floor(nz / 2), 0, nz - 1);
+  $("zRange").value = String(S.z); $("zNum").value = String(S.z);
+  if (!keepConfig) {
+    S.cfg = deepCopy(src.default_config);          // the SERVER's defaults, verbatim
+    if (!S.cfg.source) S.cfg.source = src.id;
+    S.cfgPristine = true;
+  }
+  setErr("");
+  buildSidebar();
+  doFit();
+  renderStatusPanels();
+  return true;
+}
+
+/* ============================================================ wiring ============ */
+/* page 1 (declarations): the declaration goes to /api/start, which opens the source (the root's measurements: the class
+   levels and the value range), registers or resumes the volume, and returns the class
+   page's pre-fill. Then page 2. */
+function startShow(fresh) {
+  $("stMsg").textContent = ""; $("stMsg").className = "ovmsg";
+  if (fresh) {                                   // 'new session…': every field empty so the next volume is typed from scratch
+    for (const id of ["inImage", "inLabels", "inNoise", "stSession", "stName", "stTiltLo", "stTiltHi"]) $(id).value = "";
+    $("inNm").value = "1.0"; $("stVolume").value = ""; $("stTiltAxis").value = "";
+    $("stSession").placeholder = "derived from the file name";
+  }
+  $("btStartCancel").style.display = S.src ? "" : "none";     // a session is open: the start screen can be left
+  $("startOv").classList.add("on");
+  stModalityChanged();
+}
+$("btStartCancel").addEventListener("click", startHide);
+function startHide() { $("startOv").classList.remove("on"); }
+function stModalityChanged() {
+  const cryo = $("stModality").value === "cryoet";
+  $("stCryo").style.display = cryo ? "" : "none";
+  $("stModHint").textContent = cryo ? "cryo-ET: the missing wedge, the contrast transfer and the class levels are measured."
+                                    : "FIB-SEM: a chain of measured steps by class role; no wedge, no transfer.";
+}
+$("stModality").addEventListener("change", stModalityChanged);
+$("inImage").addEventListener("change", () => {
+  if ($("stSession").value.trim()) return;
+  const stem = ($("inImage").value.trim().split("/").pop() || "").replace(/\.[^.]*$/, "").replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 40);
+  $("stSession").placeholder = stem ? "s_" + stem : "derived from the file name";
+});
+
+async function startConfirm() {
+  const image = $("inImage").value.trim();
+  const labels = $("inLabels").value.trim();
+  const noise = $("inNoise").value.trim();
+  const nm = parseFloat($("inNm").value);
+  const msg = (m, ok) => { $("stMsg").textContent = m; $("stMsg").className = "ovmsg" + (ok ? " ok" : ""); };
+  if (!image || !labels || !noise) return msg("the raw volume, the label volume and the noise-only crop are required");
+  if (/\.json$/i.test(noise)) return msg("the noise-only crop must be an image stack");
+  if (!(nm > 0)) return msg("the voxel size must be a positive number");
+  const body = { image: image, labels: labels, noise: noise, nm_per_px: nm, modality: $("stModality").value };
+  if ($("stSession").value.trim()) body.session = $("stSession").value.trim();
+  if ($("stName").value.trim()) body.name = $("stName").value.trim();
+  if (body.modality === "cryoet") {
+    const ax = $("stTiltAxis").value, lo = parseFloat($("stTiltLo").value), hi = parseFloat($("stTiltHi").value);
+    if (ax) { body.tilt_axis = +ax; if (isFinite(lo) && isFinite(hi)) body.tilt_range = [lo, hi]; }
+    else if (isFinite(lo) || isFinite(hi)) return msg("a tilt range needs the tilt axis");
+  }
+  S.gen++;
+  const myGen = S.gen;
+  msg("", true);
+  setStat("opening " + image.split("/").pop() + "…", "busy");
+  busyShow("reading " + image.split("/").pop() + " and its labels; measuring the class levels. A large volume takes a minute…");
+  let det = null;
+  try {
+    const r = await fetch("/api/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 400));
+    det = JSON.parse(txt);
+  } catch (e) {
+    busyHide();
+    if (myGen !== S.gen) return false;
+    setStat("volume not loaded", "err");
+    return msg("the volume could not be opened: " + String(e.message || e));
+  }
+  busyHide();
+  if (myGen !== S.gen) return false;
+  const ok = installSource(det, false);
+  if (!ok) return msg(S.errMsg || "the volume could not be opened");
+  setStat("idle", "ok");
+  startHide();
+  classesShow(true);
+  return true;
+}
+$("btStart").addEventListener("click", startConfirm);
+$("btNewSession").addEventListener("click", () => startShow(true));
+
+/* page 2 (the class page): names and roles per class, the example slice with the label overlay, the root's
+   measurements listed. Confirm sends the roles to /api/roles (stored in the session), then the measured nodes. */
+const EX = { z: 0, key: "" };
+function classesShow(fresh) {
+  if (!S.src || !S.cfg) return;
+  const s = S.session || {}; const mod = modality() || "fibsem";
+  const opts = s.role_options || (mod === "cryoet" ? ["matrix", "interior", "other"] : ["membrane", "lumen", "cytosol", "extracellular", "nucleoplasm", "other"]);
+  const help = s.role_help || {};
+  $("clHdr").textContent = "classes · " + (s.display_name || S.src.label || S.src.id) + " · " + (mod === "cryoet" ? "cryo-ET" : "FIB-SEM");
+  $("clSub").textContent = mod === "cryoet"
+    ? "Give every class a name and a role. cryo-ET needs one matrix class: a large class with as little structure as possible, such as the ice around a cell. The noise level of the real window is measured on it. If the cell interior is labeled, give it the role interior: the interior variants of the discriminators and the texture statistics are computed inside it. All other classes take the role other."
+    : "Give every class a name and a role. The roles select the steps of the chain for every class (membrane, lumen, cytosol, extracellular space, nucleoplasm, other). Flag a membrane class as double when it is a double membrane labeled as one band (mitochondria, nuclear envelope): it is then processed separately, with the double-membrane tool and the texture tool at half strength.";
+  if (!S.cfg.roles) S.cfg.roles = {};
+  if (!S.cfg.class_names) S.cfg.class_names = {};
+  if (!S.cfg.double_membrane) S.cfg.double_membrane = [];
+  const names = Object.keys(S.cfg.classes || {});
+  const meas = {}; for (const c of (S.src.classes || [])) meas[c.name] = c;
+  let h = '<table class="cls"><thead><tr><th></th><th>id</th><th>name</th><th>voxels</th><th>mean</th><th>sd</th><th>role</th>' + (mod === "fibsem" ? '<th title="a double membrane labeled as one band">double</th>' : "") + "</tr></thead><tbody>";
+  for (const k of names) {
+    const m = meas[k] || {}; const role = S.cfg.roles[k] && S.cfg.roles[k] !== "generic" ? S.cfg.roles[k] : "other";
+    h += '<tr data-cls="' + esc(k) + '"><td><span class="swatch" style="display:inline-block;background:' + classColor(k) + '"></span></td>'
+       + '<td class="mono">' + esc(k) + '</td>'
+       + '<td><input type="text" class="clName" value="' + esc(S.cfg.class_names[k] || "") + '" placeholder="' + esc(k) + '"></td>'
+       + '<td class="num">' + (isNum(m.frac) ? (100 * m.frac).toFixed(2) + "%" : "—") + '</td>'
+       + '<td class="num">' + fmt(m.mean, 1) + '</td><td class="num">' + fmt(m.sd, 1) + '</td>'
+       + '<td><select class="clRole" title="' + esc(help[role] || "") + '">' + opts.map((o) => '<option value="' + o + '"' + (o === role ? " selected" : "") + ">" + o + "</option>").join("") + '</select></td>'
+       + (mod === "fibsem" ? '<td><input type="checkbox" class="clDouble"' + (isDouble(k) ? " checked" : "") + (role === "membrane" ? "" : " disabled") + ' title="a double membrane labeled as one band (mitochondrial envelope, nuclear envelope): processed separately, with the double-membrane tool and the texture tool at half strength"></td>' : "")
+       + "</tr>";
+  }
+  h += "</tbody></table>";
+  $("classList").innerHTML = h;
+  for (const inp of $("classList").querySelectorAll("input.clName")) inp.addEventListener("input", exLegend);
+  exLegend();
+  for (const sel of $("classList").querySelectorAll("select.clRole")) {
+    sel.addEventListener("change", () => {
+      sel.title = help[sel.value] || "";
+      const tr = sel.closest("tr"); const cb = tr.querySelector("input.clDouble");
+      if (cb) { cb.disabled = sel.value !== "membrane"; if (cb.disabled) cb.checked = false; }
+    });
+  }
+  // the root's measurements, as they came back from /api/start
+  const nm = S.src.noise_model || {}; const vr = S.src.value_range || {};
+  const crop = ((S.src.files && S.src.files.noise) || "").split("/").pop();
+  const lines = ["✓ class levels measured: " + names.length + " classes",
+                 "✓ noise-only crop: " + (crop || "—") + (isNum(nm.sd) ? ", sd " + fmt(nm.sd, 2) : ""),
+                 "✓ value range of the controls: " + fmt(vr.min, vr.dec) + " … " + fmt(vr.max, vr.dec)];
+  else if (s.kind === "session") lines.push("session " + s.volume + " " + (s.status || "") + (s.source === "session" ? ": roles from the session" : ": no roles yet"));
+  if (s.note) lines.push("⚠ " + s.note);
+  if (mod === "cryoet") lines.push(s.tilt ? "tilt axis " + s.tilt.axis + (s.tilt.tilt_range ? ", range " + s.tilt.tilt_range.join(" … ") + "°" : "") + " (" + ({ table: "stored", typed: "declared", detected: "measured" }[s.tilt.source] || "stored") + ")" : "tilt axis: measured from the noise-only crop at the measured nodes");
+  $("clMeas").textContent = lines.join("\n");
+  $("clMsg").textContent = ""; $("clMsg").className = "ovmsg";
+  const nz = nZ(); $("exZ").max = String(Math.max(0, nz - 1));
+  if (fresh) { EX.z = clamp(Math.floor(nz / 2), 0, nz - 1); EX.key = ""; }
+  $("exZ").value = String(EX.z); $("exZV").textContent = String(EX.z);
+  $("exLab").style.opacity = $("exOp").value;
+  $("classOv").classList.add("on");
+  exampleSlice();
+}
+function classesHide() { $("classOv").classList.remove("on"); }
+/* the legend under the example slice: every class with its overlay colour, id and the name as typed in the table */
+function exLegend() {
+  const host = $("exLegend"); host.innerHTML = "";
+  if (!S.cfg) return;
+  const typed = {};
+  for (const tr of $("classList").querySelectorAll("tr[data-cls]")) { const i = tr.querySelector("input.clName"); if (i && i.value.trim()) typed[tr.dataset.cls] = i.value.trim(); }
+  for (const k of Object.keys(S.cfg.classes || {})) {
+    const chip = el("span", "chip"); const sw = el("span", "swatch"); sw.style.background = classColor(k); chip.appendChild(sw);
+    chip.appendChild(el("span", "id", k));
+    const n = typed[k] || (S.cfg.class_names && S.cfg.class_names[k]);
+    if (n) chip.appendChild(el("span", null, n));
+    chip.title = "label id " + k;
+    host.appendChild(chip);
+  }
+}
+/* the class under the pointer on the example slice: the overlay PNG sampled at natural resolution (object-fit: contain geometry) */
+const _exCv = document.createElement("canvas"); let _exCtx = null, _exSrc = "";
+function exClassAt(ev) {
+  const im = $("exLab");
+  if (!im.naturalWidth) return null;
+  const box = $("exSlice").getBoundingClientRect();
+  const sc = Math.min(box.width / im.naturalWidth, box.height / im.naturalHeight);
+  const w = im.naturalWidth * sc, h = im.naturalHeight * sc, left = box.left + (box.width - w) / 2, top = box.top + (box.height - h) / 2;
+  const x = Math.floor((ev.clientX - left) / sc), y = Math.floor((ev.clientY - top) / sc);
+  if (x < 0 || y < 0 || x >= im.naturalWidth || y >= im.naturalHeight) return null;
+  if (im.src !== _exSrc) {
+    _exCv.width = im.naturalWidth; _exCv.height = im.naturalHeight;
+    _exCtx = _exCv.getContext("2d", { willReadFrequently: true }); _exCtx.imageSmoothingEnabled = false;
+    try { _exCtx.drawImage(im, 0, 0); _exSrc = im.src; } catch (e) { _exCtx = null; return null; }
+  }
+  if (!_exCtx) return null;
+  if (!_rgb2cls) _buildRgbMap();
+  const d = _exCtx.getImageData(x, y, 1, 1).data;
+  return { cls: _rgb2cls[d[0] + "," + d[1] + "," + d[2]] || null, x: x, y: y };
+}
+$("exSlice").addEventListener("mousemove", (ev) => {
+  const hit = exClassAt(ev); const e = $("exHover");
+  if (!hit || !hit.cls) { e.textContent = hit ? "(" + hit.x + "," + hit.y + ")" : ""; e.style.background = "#000"; e.style.color = "#fff"; return; }
+  const n = (S.cfg && S.cfg.class_names && S.cfg.class_names[hit.cls]) || "";
+  e.textContent = "class " + hit.cls + (n ? " · " + n : "") + "  (" + hit.x + "," + hit.y + ")";
+  const c = (S.labelColors || {})[hit.cls];
+  e.style.background = c ? "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")" : "#000";
+  e.style.color = c && (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 140 ? "#000" : "#fff";
+});
+$("exSlice").addEventListener("mouseleave", () => { $("exHover").textContent = ""; });
+async function exampleSlice() {
+  if (!S.src) return;
+  const key = S.src.id + "|" + EX.z;
+  if (EX.key === key) return;
+  $("exCap").textContent = "z " + EX.z + " · loading…";
+  let d = null;
+  try {
+    const r = await fetch("/api/render", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: S.src.id, z: EX.z, want: ["real", "labels"], config: S.cfg }) });
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 200));
+    d = JSON.parse(txt);
+  } catch (e) { $("exCap").textContent = "example slice failed: " + String(e.message || e); return; }
+  if (d.label_colors) { S.labelColors = d.label_colors; _rgb2cls = null; }
+  for (const [k, id] of [["real", "exReal"], ["labels", "exLab"]]) {
+    if (d.images && d.images[k]) { $(id).src = "data:image/png;base64," + d.images[k]; $(id).classList.add("show"); }
+  }
+  EX.key = key;
+  $("exCap").textContent = "z " + EX.z + " · whole plane " + (d.roi ? d.roi[2] + "×" + d.roi[3] : "");
+  // the swatches and the legend on the class page come from the server's overlay colours
+  for (const tr of $("classList").querySelectorAll("tr[data-cls]")) { const sw = tr.querySelector(".swatch"); if (sw) sw.style.background = classColor(tr.dataset.cls); }
+  exLegend(); _exSrc = "";
+}
+$("exZ").addEventListener("input", (e) => { EX.z = +e.target.value; $("exZV").textContent = String(EX.z); });
+$("exZ").addEventListener("change", exampleSlice);
+$("exOp").addEventListener("input", (e) => { $("exLab").style.opacity = e.target.value; });
+
+async function classesConfirm() {
+  if (!S.src || !S.cfg) return;
+  const msg = (m, ok) => { $("clMsg").textContent = m; $("clMsg").className = "ovmsg" + (ok ? " ok" : ""); };
+  const roles = {}, names = {}, dbl = [];
+  for (const tr of $("classList").querySelectorAll("tr[data-cls]")) {
+    const k = tr.dataset.cls;
+    roles[k] = tr.querySelector("select.clRole").value;
+    const n = tr.querySelector("input.clName").value.trim(); if (n) names[k] = n;
+    const cb = tr.querySelector("input.clDouble");
+    if (cb && cb.checked) dbl.push(k === "background" ? 0 : +k);
+  }
+  const mod = modality() || "fibsem";
+  if (mod === "cryoet") {
+    const nm = Object.values(roles).filter((r) => r === "matrix").length;
+    if (nm !== 1) return msg("cryo-ET needs exactly one matrix class, " + nm + " selected");
+    if (Object.values(roles).filter((r) => r === "interior").length > 1) return msg("at most one interior class");
+  } else {
+    if (Object.values(roles).filter((r) => r === "cytosol").length > 1) return msg("at most one cytosol class");
+  }
+  msg("", true);
+  let d = null;
+  try {
+    const r = await fetch("/api/roles", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: S.src.id, roles: roles, double_membrane: dbl, names: names }) });
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 300));
+    d = JSON.parse(txt);
+  } catch (e) { return msg("roles not stored: " + String(e.message || e)); }
+  S.cfg.roles = roles; S.cfg.class_names = names; S.cfg.double_membrane = dbl;
+  if (S.session) { S.session.roles = roles; S.session.names = names; S.session.double_membrane = dbl; S.session.interior = d.interior; S.session.floor_class = d.floor_class; }
+  touch();
+  classesHide();
+  buildSidebar();
+  ioMsg("roles stored" + (d.kind === "session" ? " in session " + d.volume : " in the configuration") + (isNum(d.interior) ? "; interior class " + displayName(d.interior === 0 ? "background" : String(d.interior)) : ""));
+  // the measured nodes of the branch (page 3), then the judgement page
+  prepareStart(false);
+}
+$("btClassesOk").addEventListener("click", classesConfirm);
+
+/* ============================================================ builds and scores ====
+   BUILD and the scoring of a build are background jobs on the server (build_jobs). The build job shows its steps under the
+   BUILD button; the builds of the volume are listed in the bottom row, each with its scores (the discriminators next to
+   their ceilings) and a button that starts the scoring job. */
+const JOBS = { build: null, score: null, timer: {} };
+const BUILDS = { list: [], sel: null };
+function tagDefault(builds, prefix) {
+  const have = new Set((builds || []).map((b) => b.tag));
+  for (let i = 1; i < 100; i++) if (!have.has(prefix + i)) return prefix + i;
+  return prefix + Date.now();
+}
+async function buildsList() {
+  if (!S.src) return [];
+  try { const r = await fetch("/api/builds?source=" + encodeURIComponent(S.src.id)); const j = JSON.parse(await r.text()); return r.ok ? (j.builds || []) : []; } catch (e) { return []; }
+}
+async function buildsRefresh(sel) {
+  BUILDS.list = (await buildsList()).filter((b) => b.noisy_seeds > 0);
+  if (sel) BUILDS.sel = sel;
+  if (!BUILDS.list.some((b) => b.tag === BUILDS.sel)) BUILDS.sel = BUILDS.list.length ? BUILDS.list[0].tag : null;
+  drawBuilds();
+}
+function jobRunning(kind) { const j = JOBS[kind]; return !!(j && (j.state === "running" || j.state === "queued")); }
+async function startBuild() {
+  if (!S.src || !S.cfg || !S.session) return;
+  const builds = await buildsList();
+  const tag = prompt("name of the build (the volumes are written as <name>_clean.tif and <name>__emp*_noisy.tif, the configuration as <name>_config.json):", tagDefault(builds, "build"));
+  if (!tag) return;
+  let overwrite = false;
+  if (builds.some((b) => b.tag === tag)) { if (!confirm("a build named " + tag + " exists (" + (builds.filter((b) => b.tag === tag)[0].modified) + "). Overwrite its volumes?")) return; overwrite = true; }
+  try {
+    const r = await fetch("/api/build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: S.src.id, tag: tag, config: S.cfg, overwrite: overwrite }) });
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 300));
+    const j = JSON.parse(txt); JOBS.build = j; ioMsg("build " + tag + " started; configuration saved as " + (j.config_path || "").split("/").pop());
+    drawJobs(); jobPoll("build");
+  } catch (e) { ioMsg("build not started: " + String(e.message || e), true); }
+}
+async function startScore(tag) {
+  if (!S.src || !S.session || !tag) return;
+  try {
+    const r = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: S.src.id, tag: tag }) });
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 300));
+    JOBS.score = JSON.parse(txt); BUILDS.sel = tag; ioMsg("scoring " + tag + " (5 to 15 minutes)"); drawJobs(); jobPoll("score");
+  } catch (e) { ioMsg("scoring not started: " + String(e.message || e), true); }
+}
+function jobPoll(kind) {
+  clearTimeout(JOBS.timer[kind]);
+  JOBS.timer[kind] = setTimeout(async () => {
+    if (!S.src) return;
+    try {
+      const r = await fetch("/api/job?source=" + encodeURIComponent(S.src.id) + "&kind=" + kind); const txt = await r.text();
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      JOBS[kind] = JSON.parse(txt);
+    } catch (e) { jobPoll(kind); return; }
+    drawJobs();
+    const st = JOBS[kind].state;
+    if (st === "running" || st === "queued") { jobPoll(kind); return; }
+    const tag = (JOBS[kind].result || {}).tag || "";
+    if (st === "done") { ioMsg((kind === "build" ? "build " : "scoring of ") + tag + " done"); buildsRefresh(tag); }
+    else if (st === "failed") ioMsg((kind === "build" ? "build " : "scoring of ") + tag + " failed: " + (JOBS[kind].error || ""), true);
+  }, 2000);
+}
+/* the scores of a build: every discriminator's AUC on the synthetic volume next to its ceiling, then the spot counts and
+   the texture statistics */
+function critTable(c) {
+  if (!c || !c.criteria) return "";
+  let h = '<table class="crit"><thead><tr><th title="area under the ROC curve of a discriminator trained to tell the synthetic volume from the real window; 0.5 = it cannot tell them apart">discriminator (AUC)</th><th>synthetic</th>'
+        + '<th title="the same discriminator trained to tell the left half of the real window from the right half">ceiling</th></tr></thead><tbody>';
+  for (const x of c.criteria) h += "<tr><td>" + esc(x.name) + "</td><td>" + (isNum(x.mean) ? fmt(x.mean, 3) + (isNum(x.sd) && x.n > 1 ? " ±" + fmt(x.sd, 3) : "") : "—") + "</td><td>" + (isNum(x.ceiling) ? fmt(x.ceiling, 3) : "—") + "</td></tr>";
+  h += "</tbody></table>";
+  const extra = [];
+  if (c.log_ratio && isNum(c.log_ratio.small)) extra.push("spot count, synthetic / real: small spots " + fmt(c.log_ratio.small, 2) + ", large spots " + fmt(c.log_ratio.large, 2));
+  if (c.zcorr && isNum(c.zcorr.lag1)) extra.push("correlation between slices (coarse texture), 1 / 4 slices apart: " + fmt(c.zcorr.lag1, 2) + " / " + fmt(c.zcorr.lag4, 2) + (isNum(c.zcorr.real_lag1) ? " (real " + fmt(c.zcorr.real_lag1, 2) + " / " + fmt(c.zcorr.real_lag4, 2) + ")" : ""));
+  if (c.hist && isNum(c.hist.skew)) extra.push("skew of the histogram of the interior class: " + fmt(c.hist.skew, 2) + (isNum(c.hist.real_skew) ? " (real " + fmt(c.hist.real_skew, 2) + ")" : ""));
+  return h + (extra.length ? '<div class="hint" style="margin-top:3px;white-space:pre-wrap">' + esc(extra.join("\n")) + "</div>" : "");
+}
+function jobBox(kind) {
+  const j = JOBS[kind]; if (!j || j.state === "none") return null;
+  const box = el("div", "job"); const hd = el("div", "jh");
+  hd.appendChild(el("span", null, (kind === "build" ? "build " : "scoring of ") + ((j.result && j.result.tag) || (j.steps && j.steps[0] && j.steps[0].tag) || "")));
+  hd.appendChild(el("span", "st", j.state + (isNum(j.seconds) ? " · " + (j.seconds >= 60 ? (j.seconds / 60).toFixed(1) + " min" : j.seconds.toFixed(0) + " s") : "") + (j.from_record ? " (earlier run)" : "")));
+  box.appendChild(hd);
+  for (const st of (j.steps || [])) {
+    const row = el("div", "jr");
+    const ic = el("span", st.status === "done" ? "ok" : st.status === "running" ? "run" : st.status === "failed" ? "bad" : "", st.status === "done" ? "✓" : st.status === "running" ? "●" : st.status === "failed" ? "✗" : "·");
+    row.appendChild(ic); const nm = el("span", null, st.name); nm.title = st.explain || ""; row.appendChild(nm);
+    const res = st.status === "running" ? ((st.lines || []).slice(-2).join("\n") || "…") : (kind === "score" || st.result === null || st.result === undefined ? "" : String(st.result));
+    if (res) row.appendChild(el("div", "r", res));
+    box.appendChild(row);
+  }
+  if (j.state === "failed" && j.error) box.appendChild(el("div", "r hint", j.error)).style.color = "var(--bad)";
+  if (kind === "build" && j.state === "done" && j.result && j.result.panel) { const a = document.createElement("a"); a.href = "/api/file?path=" + encodeURIComponent(j.result.panel); a.target = "_blank"; a.textContent = "open the review panel"; box.appendChild(a); }
+  return box;
+}
+function drawJobs() {
+  const host = $("jobBox"); host.innerHTML = ""; const bb = JOBS.build && JOBS.build.from_record ? null : jobBox("build"); if (bb) host.appendChild(bb);
+  // the scoring job shows only while it runs or after it failed: a finished one is the score table of its build
+  const sh = $("scoreJob"); sh.innerHTML = "";
+  if (JOBS.score && (jobRunning("score") || JOBS.score.state === "failed")) { const sb = jobBox("score"); if (sb) sh.appendChild(sb); }
+  const running = ["build", "score"].filter(jobRunning);
+  if (running.length) { const j = JOBS[running[0]]; const run = (j.steps || []).filter((s) => s.status === "running")[0]; setStat((running[0] === "build" ? "build" : "scoring") + (run ? ": " + run.name : "…"), "busy"); }
+  else if (/^(build|scoring)\b/.test($("stat").textContent)) setStat("idle", "ok");   // the job finished: release the badge it set
+  $("btBuild").disabled = !S.src || !S.session || jobRunning("build");
+  drawBuilds();
+}
+/* the bottom row's left panel: the builds of the volume (left) and the scores of the selected one (right) */
+function drawBuilds() {
+  const host = $("buildsList"), det = $("buildsScore");
+  host.innerHTML = ""; det.innerHTML = "";
+  if (!S.src || !S.session) { host.appendChild(el("div", "hint", "no volume declared")); return; }
+  if (!BUILDS.list.length) {
+    const h = el("div", "hint", "No build of this volume yet. BUILD in the sidebar builds the benchmark pair of the current configuration."); h.style.whiteSpace = "normal";
+    host.appendChild(h); return;
+  }
+  const busy = jobRunning("score");
+  const tb = el("table", "t"); tb.innerHTML = '<thead><tr><th>build</th><th title="the number of noisy volumes of the pair, one per noise realization">noisy</th><th>built</th><th></th><th></th></tr></thead>';
+  const body = document.createElement("tbody");
+  for (const b of BUILDS.list) {
+    const tr = el("tr", "pick" + (b.tag === BUILDS.sel ? " sel" : ""));
+    tr.appendChild(el("td", null, b.tag)); tr.appendChild(el("td", null, String(b.noisy_seeds))); tr.appendChild(el("td", null, String(b.modified).slice(0, 10))).title = b.modified;
+    const tp = el("td");
+    if (b.panel) { const a = document.createElement("a"); a.href = "/api/file?path=" + encodeURIComponent(b.panel); a.target = "_blank"; a.textContent = "panel"; a.title = "the review panel: four slices of the window as real, clean, noisy and classes"; a.addEventListener("click", (e) => e.stopPropagation()); tp.appendChild(a); }
+    tr.appendChild(tp);
+    const ts = el("td"); const bt = el("button", "mini", b.scored ? "score again" : "score");
+    bt.disabled = busy || b.noisy_seeds < 3;
+    bt.title = b.noisy_seeds < 3 ? "the scoring needs three noisy volumes" : "run the discriminators on this build: the CNN and the spectrum-only discriminator, over the window and in the interior class, three training runs each, next to their ceilings; the spot counts and the texture statistics. 5 to 15 minutes.";
+    bt.addEventListener("click", (e) => { e.stopPropagation(); startScore(b.tag); });
+    ts.appendChild(bt); tr.appendChild(ts);
+    tr.addEventListener("click", () => { BUILDS.sel = b.tag; drawBuilds(); });
+    body.appendChild(tr);
+  }
+  tb.appendChild(body); host.appendChild(tb);
+  const sel = BUILDS.list.filter((b) => b.tag === BUILDS.sel)[0];
+  if (!sel) return;
+  const hd = el("div", "hint", "scores of " + sel.tag); hd.style.color = "var(--fg)"; det.appendChild(hd);
+  if (sel.criteria) { const d = el("div"); d.innerHTML = critTable(sel.criteria); det.appendChild(d); }
+  else { const h = el("div", "hint", "Not scored yet. “score” runs the discriminators on this build."); h.style.whiteSpace = "normal"; det.appendChild(h); }
+}
+$("btBuild").addEventListener("click", startBuild);
+async function jobsResume() {       // a source re-opened while a job runs (or ran): pick the jobs up from the server
+  JOBS.build = null; JOBS.score = null; BUILDS.list = []; BUILDS.sel = null; drawJobs();
+  if (!S.src || !S.session) return;
+  for (const kind of ["build", "score"]) {
+    try {
+      const r = await fetch("/api/job?source=" + encodeURIComponent(S.src.id) + "&kind=" + kind); const j = JSON.parse(await r.text());
+      if (r.ok && j.state && j.state !== "none") { JOBS[kind] = j; if (j.state === "running" || j.state === "queued") jobPoll(kind); }
+    } catch (e) { /* no job */ }
+  }
+  drawJobs();
+  buildsRefresh();
+}
+
+/* ============================================================ page 3: measured nodes ====
+   POST /api/prepare starts the measured nodes of the branch as a background job; GET /api/job is polled until it is done.
+   Each step is a node of the flow diagram: name, explanation, fixed constants, measured result. Done -> prepApply() puts the
+   results into the config (cryo-ET: the solved levels and the decision of the transfer rule; FIB-SEM: the calibrated
+   populations and the steps of the chain) and the judgement page opens on the preview. When the chain is run AGAIN,
+   'continue meanwhile' closes the page; the preview shows the output of the previous run until the new one is done. */
+const PREP = { timer: null, applied: null, open: false };
+function prepShow() { PREP.open = true; $("prepOv").classList.add("on"); }
+function prepHide() { PREP.open = false; $("prepOv").classList.remove("on"); }
+async function prepareStart(force, chainOnly) {
+  if (!S.src) return;
+  $("prepHdr").textContent = "measured nodes · " + ((S.session && S.session.display_name) || S.src.label) + " · " + (modality() === "cryoet" ? "cryo-ET branch" : "FIB-SEM branch");
+  $("prepMsg").textContent = ""; $("prepList").innerHTML = '<div class="hint">starting…</div>'; $("prepLog").textContent = "";
+  $("btPrepGo").disabled = true; $("btPrepMeanwhile").style.display = "none"; PREP.applied = null;
+  prepShow();
+  try {
+    const r = await fetch("/api/prepare", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: S.src.id, force: !!force, chain_only: !!chainOnly }) });
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 300));
+    prepRender(JSON.parse(txt));
+  } catch (e) {
+    $("prepMsg").textContent = "the measured nodes did not start: " + String(e.message || e);
+    $("btPrepGo").disabled = false; $("btPrepGo").textContent = "to the judgement page anyway";
+    return;
+  }
+  prepPoll();
+}
+function prepPoll() {
+  clearTimeout(PREP.timer);
+  PREP.timer = setTimeout(async () => {
+    if (!S.src) return;
+    let d = null;
+    try {
+      const r = await fetch("/api/job?source=" + encodeURIComponent(S.src.id)); const txt = await r.text();
+      if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 200));
+      d = JSON.parse(txt);
+    } catch (e) { $("prepMsg").textContent = "poll failed: " + String(e.message || e); prepPoll(); return; }
+    prepRender(d);
+    if (d.state === "running" || d.state === "queued") { prepPoll(); return; }
+    if (d.state === "done" && PREP.applied !== d.seconds) { PREP.applied = d.seconds; prepApply(d); }
+  }, 1500);
+}
+function prepRender(d) {
+  const steps = d.steps || [];
+  let h = '<table class="prep"><thead><tr><th>status</th><th>node</th><th>what is measured · constants</th><th>result</th></tr></thead><tbody>';
+  for (const st of steps) {
+    const ic = st.status === "done" ? "✓ done" : st.status === "running" ? "● running" : st.status === "failed" ? "✗ failed" : "· pending";
+    const sec = isNum(st.seconds) ? " " + (st.seconds >= 60 ? (st.seconds / 60).toFixed(1) + " min" : st.seconds.toFixed(st.seconds < 10 ? 1 : 0) + " s") : "";
+    let res = st.result === null || st.result === undefined ? "" : String(st.result);
+    if (st.status === "running" && st.progress) {
+      res = "step " + st.progress[0] + " of " + st.progress[1] + (st.lines && st.lines.length ? "\n" + st.lines[st.lines.length - 1] : "");
+      res += '<div class="prog"><i style="width:' + (st.progress[1] ? Math.round(100 * st.progress[0] / st.progress[1]) : 0) + '%"></i></div>';
+    } else res = esc(res);
+    h += '<tr class="' + st.status + '"><td class="st">' + ic + sec + '</td><td class="nm">' + esc(st.name) + (st.source ? '<div class="hint">' + esc(({ table: "stored", typed: "declared", detected: "measured", found: "found on disk", rule: "transfer rule", "from the recipe config": "from the steps of the chain" })[st.source] || st.source) + '</div>' : "") + '</td>'
+       + '<td class="ex">' + esc(st.explain) + (st.defaults ? '<span class="def">constants: ' + esc(st.defaults) + '</span>' : "") + '</td><td class="rs">' + res + '</td></tr>';
+  }
+  h += "</tbody></table>";
+  $("prepList").innerHTML = h;
+  const run = steps.filter((s) => s.status === "running")[0];
+  $("prepLog").textContent = run && run.lines && run.lines.length ? run.lines.join("\n") : "";
+  const running = d.state === "running" || d.state === "queued";
+  $("btPrepMeanwhile").style.display = running && S.ready && modality() === "fibsem" && run && run.key === "chain" && S.session && S.session.base_stack ? "" : "none";
+  $("btPrepGo").disabled = running; $("btPrepGo").textContent = d.state === "failed" ? "to the judgement page anyway" : "to the judgement page";
+  $("btPrepAgain").disabled = running;
+  $("prepMsg").textContent = d.state === "failed" ? "failed: " + (d.error || "see the server log") : (d.state === "done" ? "done in " + (isNum(d.seconds) ? (d.seconds >= 60 ? (d.seconds / 60).toFixed(1) + " min" : d.seconds.toFixed(0) + " s") : "") : "");
+  $("prepMsg").className = "ovmsg" + (d.state === "failed" ? "" : " ok");
+  setStat(running ? "measuring: " + (run ? run.name : "…") : (d.state === "failed" ? "measured nodes failed" : "idle"), running ? "busy" : (d.state === "failed" ? "err" : "ok"));
+}
+function prepApply(d) {
+  const r = d.result || {}; if (!S.cfg) return;
+  if (r.modality === "cryoet") {
+    let n = 0;
+    for (const k in (r.intensities || {})) if (S.cfg.classes[k]) { S.cfg.classes[k].intensity = r.intensities[k]; n++; }
+    const tr = r.transfer || {};
+    S.cfg.transfer = tr.on ? Object.assign({}, tr.transfer || {}) : { off: true };
+    if (S.session) S.session.transfer_decision = tr;
+    S.cfgPristine = false;
+    S.imgKey = {}; buildSidebar();
+    ioMsg("measured: levels solved for " + n + " classes; transfer " + (tr.on ? "applied" : "not applied") + (tr.decided_by === "table" ? " (stored decision)" : " (transfer rule)"));
+  } else if (r.modality === "fibsem") {
+    let n = 0;
+    for (const k in (r.populations || {})) if (S.cfg.classes[k]) { S.cfg.classes[k].objects = deepCopy(r.populations[k]); n++; }
+    // the chain's textures and slow fields are in its output: the texture fields of the config start switched off
+    if (r.base_stack) for (const k in S.cfg.classes) if (S.cfg.classes[k].smooth) S.cfg.classes[k].smooth.enabled = false;
+    if (S.session) { S.session.base_stack = r.base_stack || null; S.session.recipe = r.recipe || null; }
+    S.cfgPristine = false;
+    S.imgKey = {}; buildSidebar();
+    ioMsg("measured: the chain " + (r.base_stack ? "has run" : "has not produced an output") + "; calibrated populations in " + n + " classes");
+  }
+  S.ready = true;
+  if (!PREP.open) schedule({ manual: true });        // continued meanwhile: the preview switches now
+}
+$("btPrepGo").addEventListener("click", () => { S.ready = true; prepHide(); schedule({ manual: true }); });
+$("btPrepMeanwhile").addEventListener("click", () => { prepHide(); schedule({ manual: true }); });
+$("btPrepAgain").addEventListener("click", () => prepareStart(true));
+$("btClassesBack").addEventListener("click", () => { classesHide(); startShow(false); });
+$("btClasses").addEventListener("click", () => classesShow(false));
+
+// ---- busy overlay --------------------------------------------------------------------------
+function busyShow(msg) { $("busymsg").textContent = msg || "working…"; $("busy").classList.add("on"); }
+function busyHide() { $("busy").classList.remove("on"); }
+
+// ---- server-side file browser --------------------------------------------------------------
+/* The paths are SERVER paths (the server opens them), so a browser <input type=file> cannot
+   help -- it hands over sandboxed file contents, never a path. This modal lists the server's
+   own filesystem via /api/browse. */
+const FB = { target: null, dir: "", exts: null, onPick: null };
+const FB_EXTS = {
+  inImage: [".tif", ".tiff", ".mrc", ".mrcs", ".rec", ".map", ".st", ".ali", ".npy"],
+  inLabels: [".tif", ".tiff", ".mrc", ".mrcs", ".rec", ".map", ".st", ".ali", ".npy"],
+  inNoise: [".tif", ".tiff", ".mrc", ".mrcs", ".rec", ".map", ".st", ".ali", ".npy"],
+  config: [".json"],
+};
+async function fbGo(dir) {
+  let d = null;
+  try {
+    const r = await fetch("/api/browse?path=" + encodeURIComponent(dir || "") +
+                          "&exts=" + encodeURIComponent((FB.exts || []).join(",")));
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 200));
+    d = JSON.parse(txt);
+  } catch (e) {
+    /* an error must be IN the window, not only in the small hint line, or a failed first
+       listing shows an empty dialog that looks broken. A 404 here means the running server
+       has no /api/browse route. */
+    $("fblist").innerHTML = '<div class="ent" style="cursor:default;color:var(--bad)">'
+      + String(e.message || e)
+      + (String(e.message || e).indexOf("404") >= 0
+         ? " — the running server has no /api/browse route; restart tuner_server.py" : "")
+      + '</div>';
+    $("fbhint").textContent = "";
+    return;
+  }
+  FB.dir = d.path;
+  $("fbpath").value = d.path;
+  $("fbhint").textContent = d.dirs.length + " folders · " + d.files.length + " matching files";
+  const host = $("fblist");
+  host.innerHTML = "";
+  for (const nm of d.dirs) {
+    const e = document.createElement("div");
+    e.className = "ent dir"; e.textContent = "📁 " + nm;
+    e.addEventListener("click", () => fbGo(d.path + "/" + nm));
+    host.appendChild(e);
+  }
+  for (const f of d.files) {
+    const e = document.createElement("div");
+    e.className = "ent";
+    e.innerHTML = '<span>' + f.name + '</span><span class="sz">' + f.size_h + '</span>';
+    e.addEventListener("click", () => {
+      const full = d.path + "/" + f.name;
+      $("fbmodal").classList.remove("on");
+      if (FB.onPick) { const cb = FB.onPick; FB.onPick = null; cb(full); return; }
+      $(FB.target).value = full;
+    });
+    host.appendChild(e);
+  }
+}
+function fbOpen(target, onPick, startDir) {
+  FB.target = target; FB.onPick = onPick || null;
+  FB.exts = FB_EXTS[target] || null;
+  $("fbtitle").textContent = "choose " + (target === "inImage" ? "a raw volume"
+    : target === "inLabels" ? "a label volume" : target === "inNoise" ? "a noise-only crop" : "a configuration file");
+  $("fbmodal").classList.add("on");
+  const cur = onPick ? "" : $(target).value.trim();
+  fbGo(cur ? cur.replace(/\/[^/]*$/, "") : (startDir || FB.dir || ""));
+}
+$("brImage").addEventListener("click", () => fbOpen("inImage"));
+$("brLabels").addEventListener("click", () => fbOpen("inLabels"));
+$("brNoise").addEventListener("click", () => fbOpen("inNoise"));
+$("fbclose").addEventListener("click", () => $("fbmodal").classList.remove("on"));
+$("fbup").addEventListener("click", () => fbGo(FB.dir ? FB.dir + "/.." : ""));
+$("fbpath").addEventListener("keydown", (e) => { if (e.key === "Enter") fbGo($("fbpath").value.trim()); });
+$("fbmodal").addEventListener("click", (e) => { if (e.target === $("fbmodal")) $("fbmodal").classList.remove("on"); });
+
+function setZ(v) {
+  const nz = nZ();
+  v = clamp(Math.round(v), 0, nz - 1);
+  if (v === S.z) return;
+  S.z = v;
+  $("zRange").value = String(v); $("zNum").value = String(v);
+  $("hdrReal").textContent = S.src ? "z " + S.z : "—";
+  schedule({ nav: true });
+}
+$("zRange").addEventListener("input", (e) => setZ(+e.target.value));
+$("zNum").addEventListener("input", (e) => setZ(+e.target.value));
+
+$("cbLabels").addEventListener("change", (e) => { S.view.labels = e.target.checked; applyVisibility(); schedule({ nav: true }); });
+$("labOp").addEventListener("input", (e) => { S.view.labOp = +e.target.value; $("labOpV").textContent = fmt(S.view.labOp, 2); IMG.labels.style.opacity = String(S.view.labOp); });
+$("btClean").addEventListener("click", () => { S.view.mode = "clean"; applyVisibility(); schedule({ nav: true }); });
+$("btNoisy").addEventListener("click", () => { S.view.mode = "noisy"; applyVisibility(); schedule({ nav: true }); });
+$("btNoise").addEventListener("click", () => { S.view.mode = "noise"; applyVisibility(); schedule({ nav: true }); });
+$("btRender").addEventListener("click", () => schedule({ manual: true }));
+/* re-render hotkey: Ctrl+R (browser reload suppressed) or a plain `r` outside text inputs */
+document.addEventListener("keydown", (e) => {
+  const inField = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "");
+  if (document.querySelector(".ov.on")) return;
+  if ((e.key === "r" || e.key === "R") && (e.ctrlKey || !inField) && !e.metaKey && !e.altKey) {
+    if (e.ctrlKey || !inField) {
+      e.preventDefault();
+      schedule({ manual: true });
+    }
+  }
+});
+// ---- transfer controls (A, knee, cutoff, width) -> S.cfg.transfer; nothing known = the volume's measured transfer ----
+/* the fields ALWAYS show the transfer that is applied, and an edit of one field keeps the other three. */
+let S_trLast = null;             // the last transfer the server applied (A, kh_A, kc_A, w)
+function trCurrent() {           // what the fields are edited against: the config's transfer, else the last applied one
+  const t = S.cfg && S.cfg.transfer && !S.cfg.transfer.off && isFinite(S.cfg.transfer.kc_A) ? S.cfg.transfer : S_trLast;
+  return t ? { A: Number(t.A), kh_A: Number(t.kh_A), kc_A: Number(t.kc_A), w: (t.w === undefined || t.w === null) ? 0.3 : Number(t.w) } : null;
+}
+function trRead() {
+  const a = parseFloat($("trA").value), k = parseFloat($("trKnee").value), c = parseFloat($("trCut").value), w = parseFloat($("trW").value);
+  const off = $("btTr").getAttribute("aria-pressed") !== "true";
+  if (!S.cfg) return;
+  if (off) { S.cfg.transfer = { off: true }; }
+  else {
+    const cur = trCurrent() || {};
+    const t = { A: isFinite(a) ? a : cur.A, kh_A: isFinite(k) && k > 0 ? 1 / k : cur.kh_A, kc_A: isFinite(c) && c > 0 ? 1 / c : cur.kc_A, w: isFinite(w) && w > 0 ? w : cur.w };
+    if (isFinite(t.A) && isFinite(t.kh_A) && isFinite(t.kc_A)) { if (!(isFinite(t.w) && t.w > 0)) delete t.w; S.cfg.transfer = t; }
+    else if (isFinite(t.w) && t.w > 0) { S.cfg.transfer = { w: t.w }; }    // nothing known yet except a width: the measured transfer with it
+    else { delete S.cfg.transfer; }                                          // the volume's measured transfer
+  }
+  for (const key in S.imgKey) delete S.imgKey[key];
+  schedule({ manual: true });
+}
+for (const id of ["trA", "trKnee", "trCut", "trW"]) $(id).addEventListener("change", () => {
+  const prev = S.cfg ? deepCopy(S.cfg) : null;              // the look before the edit
+  trRead();
+  if (prev && $("btAutoLv").getAttribute("aria-pressed") === "true") solveLevels("keep", prev);
+});
+// ---- levels <- real: the transfer sets how much flat contrast every class keeps, so the levels have to follow it ----
+async function solveLevels(target, prev) {
+  if (!S.src || !S.cfg) return;
+  setStat("solving levels…", "busy");
+  try {
+    const r = await fetch("/api/levels", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: S.src.id, z: S.z, roi: currentRoi(), config: S.cfg, target: target === "keep" ? "keep" : "real", prev_config: target === "keep" ? prev : null }) });
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 300));
+    const d = JSON.parse(txt); let n = 0;
+    for (const name in (d.intensities || {})) { if (S.cfg.classes[name]) { S.cfg.classes[name].intensity = d.intensities[name]; n++; } }
+    touch(); buildSidebar(); for (const k in S.imgKey) delete S.imgKey[k];
+    ioMsg("levels solved for " + n + " classes, to " + (d.target === "keep" ? "the class means before the change" : "the class means of the real slice"));
+    schedule({ manual: true });
+  } catch (e) { setErr("levels: " + String(e && e.message ? e.message : e)); setStat("idle", "ok"); }
+}
+$("btLevels").addEventListener("click", () => solveLevels("real"));
+$("btAutoLv").addEventListener("click", () => { const on = $("btAutoLv").getAttribute("aria-pressed") !== "true"; $("btAutoLv").setAttribute("aria-pressed", String(on)); });
+$("btTr").addEventListener("click", () => {
+  const on = $("btTr").getAttribute("aria-pressed") !== "true";
+  $("btTr").setAttribute("aria-pressed", String(on)); $("btTr").textContent = on ? "on" : "off"; trRead();
+});
+function trShow(tr) {            // the fields show the transfer the server applied (or the config's); off shows the button off
+  const on = !!tr;
+  $("btTr").setAttribute("aria-pressed", String(on)); $("btTr").textContent = on ? "on" : "off";
+  if (!tr) return;
+  S_trLast = tr;
+  $("trA").value = Number(tr.A).toFixed(2);
+  $("trKnee").value = Math.round(1 / tr.kh_A);
+  $("trCut").value = Math.round(1 / tr.kc_A);
+  $("trW").value = Number((tr.w === undefined || tr.w === null) ? 0.3 : tr.w).toFixed(2);
+}
+(async function fillVolumes() {
+  const sel = $("stVolume");
+  if (!sel) return;
+  try {
+    const r = await fetch("/api/volumes"); const d = await r.json();
+    const vols = (d.volumes || []).filter((v) => v.exists);
+    for (const v of vols) {
+      const o = document.createElement("option"); o.value = v.id;
+      o.textContent = v.display_name + " (" + (v.modality === "cryoet" ? "cryo-ET" : "FIB-SEM") + ")"; o.title = v.id; o.dataset.rec = JSON.stringify(v); sel.appendChild(o);
+    }
+    if (!vols.length) { const o = document.createElement("option"); o.value = ""; o.textContent = "(no stored volume)"; sel.appendChild(o); }
+  } catch (e) { /* the fields can still be typed */ }
+  sel.addEventListener("change", () => {
+    const o = sel.options[sel.selectedIndex]; if (!o || !o.dataset.rec) return;
+    const v = JSON.parse(o.dataset.rec);
+    $("inImage").value = v.image; $("inLabels").value = v.labels; $("inNoise").value = v.noise; $("inNm").value = v.nm_per_px;
+    $("stModality").value = v.modality; stModalityChanged();
+    $("stSession").value = v.kind === "session" ? v.id : ""; $("stName").value = "";
+  });
+})();
+$("btEach").addEventListener("click", () => {
+  S.levelEach = !S.levelEach;
+  $("btEach").setAttribute("aria-pressed", String(S.levelEach));
+  S.imgKey = {}; schedule({ nav: true });            // a grey-mapping change shows the same render differently: navigation
+});
+$("btLock").addEventListener("click", () => {
+  S.lockLevels = !S.lockLevels;
+  $("btLock").setAttribute("aria-pressed", String(S.lockLevels));
+  if (S.lockLevels) { S.imgKey = {}; schedule({ nav: true }); }
+});
+$("btFit").addEventListener("click", doFit);
+$("btOne").addEventListener("click", doOneToOne);
+
+// ---- label alignment test ------------------------------------------------------------------
+async function runAlign() {
+  const host = $("alignBody");
+  if (!S.src) { host.innerHTML = '<div class="hint">declare a volume first</div>'; return; }
+  const bt = $("btAlign"); bt.disabled = true;
+  host.innerHTML = '<div class="hint">testing…</div>';
+  let d = null;
+  try {
+    const r = await fetch("/api/validate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: S.src.id }) });
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 300));
+    d = JSON.parse(txt);
+  } catch (e) { bt.disabled = false; host.innerHTML = '<div class="hint">the test failed: ' + esc(String(e.message || e)) + "</div>"; return; }
+  bt.disabled = false;
+  const m = d.m || {};
+  if (!m.available) { host.innerHTML = '<div class="hint">not available: the labels have no class boundary to test</div>'; return; }
+  const sh = (f, a) => (isNum(f) ? (f >= 0 ? "+" : "") + f.toFixed(2) : String(a));
+  const where = "best fit at a shift of x " + sh(m.x_frac, m.x_argmin) + " and z " + sh(m.z_frac, m.z_argmin) + " voxels";
+  host.innerHTML = m.misaligned
+    ? '<b style="color:#ff7a66">⚠ the labels are shifted against the raw volume</b><div class="hint" style="white-space:normal">' + where + "</div>"
+    : m.subvoxel
+      ? '<b style="color:#ffb347">~ offset of less than one voxel</b><div class="hint" style="white-space:normal">' + where + "; a shift of the labels by whole voxels cannot remove it</div>"
+      : '<b style="color:#7bd88f">✓ the labels are aligned</b><div class="hint" style="white-space:normal">' + where + "</div>";
+}
+$("btAlign").addEventListener("click", runAlign);
+
+document.addEventListener("keydown", (ev) => {
+  const t = ev.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+  if (document.querySelector(".ov.on")) return;
+  if (ev.key === "ArrowLeft") { setZ(S.z - (ev.shiftKey ? 10 : 1)); ev.preventDefault(); }
+  else if (ev.key === "ArrowRight") { setZ(S.z + (ev.shiftKey ? 10 : 1)); ev.preventDefault(); }
+  else if (ev.key === "f") doFit();
+  else if (ev.key === "1") doOneToOne();
+  else if (ev.key === "n") { S.view.mode = { clean: "noisy", noisy: "noise", noise: "clean" }[S.view.mode]; applyVisibility(); schedule({ nav: true }); }
+  else if (ev.key === "l") { $("cbLabels").checked = !$("cbLabels").checked; $("cbLabels").dispatchEvent(new Event("change")); }
+});
+
+let rzT = null;
+const onResize = () => {
+  layoutImages(); updateViewReadouts();
+  clearTimeout(rzT); rzT = setTimeout(() => schedule({ nav: true }), 180);   // a resize changes only what is shown: navigation, never "pending"
+};
+window.addEventListener("resize", onResize);
+if (window.ResizeObserver) new ResizeObserver(onResize).observe($("viewL"));
+
+/* ------------------------------------------------------------- save / load ----- */
+$("btSave").addEventListener("click", async () => {
+  if (!S.cfg) return;
+  const base = (S.session && S.session.display_name) || (S.src ? S.src.label || S.src.id : "config");
+  const name = prompt("save the configuration as (name):", String(base).replace(/[^A-Za-z0-9._-]+/g, "_") + "_config");
+  if (!name) return;
+  try {
+    const r = await fetch("/api/save", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name, config: S.cfg }),
+    });
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 300));
+    let j = null; try { j = JSON.parse(txt); } catch (e) {}
+    ioMsg("saved → " + ((j && (j.path || j.file)) || txt.slice(0, 200)));
+  } catch (e) { ioMsg("save failed: " + e.message, true); }
+});
+
+/* the load dialog: the saved configs of the server's config directory listed,
+   click to load; 'browse…' opens the server-side file browser in that directory for a config JSON anywhere. */
+const LD = { names: [], dir: "", builds: [] };
+function ldRender() {
+  const q = $("ldFilter").value.trim().toLowerCase(); const host = $("ldList"); host.innerHTML = "";
+  const names = LD.names.filter((n) => !q || n.toLowerCase().indexOf(q) >= 0);
+  // the configurations of this volume's builds (saved next to the volumes by BUILD) come first
+  const builds = LD.builds.filter((b) => !q || ("build " + b.tag).toLowerCase().indexOf(q) >= 0);
+  for (const b of builds) {
+    const e = document.createElement("div"); e.className = "ent";
+    e.innerHTML = "<span>build " + esc(b.tag) + '</span><span class="sz" style="margin-left:auto;color:var(--fg3)">configuration of this build, ' + esc(b.modified) + "</span>";
+    e.style.display = "flex"; e.style.padding = "3px 8px"; e.style.cursor = "pointer";
+    e.addEventListener("click", () => loadConfig("/api/load?path=" + encodeURIComponent(b.config), "build " + b.tag));
+    host.appendChild(e);
+  }
+  if (builds.length && names.length) { const sp = document.createElement("div"); sp.style.borderTop = "1px solid var(--line)"; host.appendChild(sp); }
+  if (!names.length && builds.length) return;
+  if (!names.length) { host.innerHTML = '<div class="ent" style="cursor:default;color:var(--fg3)">' + (LD.names.length ? "no match" : "no saved configuration in " + (LD.dir || "the configuration folder") + ": use browse…") + "</div>"; return; }
+  for (const n of names) {
+    const e = document.createElement("div"); e.className = "ent"; e.textContent = n;
+    e.style.padding = "3px 8px"; e.style.cursor = "pointer";
+    e.addEventListener("click", () => loadConfig("/api/load?name=" + encodeURIComponent(n), n));
+    host.appendChild(e);
+  }
+}
+async function loadConfig(url, label) {
+  try {
+    const r = await fetch(url);
+    const txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + ": " + txt.slice(0, 300));
+    const j = JSON.parse(txt);
+    const cfg = (j && j.config && j.config.classes) ? j.config : j;
+    if (!cfg || !cfg.classes) throw new Error("no .classes in the loaded JSON");
+    $("ldmodal").classList.remove("on");
+    applyLoadedConfig(cfg);
+    ioMsg("loaded " + (label || j.name || url));
+  } catch (e) { ioMsg("load failed: " + e.message, true); }
+}
+$("btLoad").addEventListener("click", async () => {
+  if (!S.src) { ioMsg("declare a volume before loading a configuration", true); return; }
+  LD.names = []; LD.dir = "";
+  LD.builds = (await buildsList()).filter((b) => b.config);
+  try {
+    const rl = await fetch("/api/load?name="); const j = JSON.parse(await rl.text());
+    if (j && Array.isArray(j.configs)) { LD.names = j.configs; LD.dir = j.dir || ""; }
+  } catch (e) { /* the list is a convenience; browse… still works */ }
+  $("ldDir").textContent = LD.dir ? LD.names.length + " saved in " + LD.dir : "";
+  $("ldFilter").value = ""; ldRender();
+  $("ldmodal").classList.add("on"); $("ldFilter").focus();
+});
+$("ldFilter").addEventListener("input", ldRender);
+$("ldClose").addEventListener("click", () => $("ldmodal").classList.remove("on"));
+$("ldmodal").addEventListener("click", (e) => { if (e.target.id === "ldmodal") $("ldmodal").classList.remove("on"); });
+$("ldBrowse").addEventListener("click", () => fbOpen("config", (path) => loadConfig("/api/load?path=" + encodeURIComponent(path), path.split("/").pop()), LD.dir));
+
+async function applyLoadedConfig(cfg) {
+  if (!S.src) { ioMsg("declare a volume before loading a configuration", true); return; }
+  // The config's per-class settings are applied to the currently OPEN source; the class names
+  // should match. `cfg.source` is a file handle and is not resolved here.
+  cfg.source = S.src.id;
+  if (S.cfg) {                                   // a config without declarations (roles, names, session): keep the session's
+    for (const k of ["roles", "class_names", "double_membrane", "session"]) if (cfg[k] === undefined && S.cfg[k] !== undefined) cfg[k] = S.cfg[k];
+  }
+  S.cfg = cfg; S.cfgPristine = false;
+  if (cfg.transfer && !cfg.transfer.off && isFinite(cfg.transfer.kc_A)) trShow(cfg.transfer);
+  else if (cfg.transfer && cfg.transfer.off) trShow(null);
+  buildSidebar(); S.imgKey = {}; schedule({ manual: true });
+}
+
+/* ============================================================ boot ============== */
+(async function boot() {
+  setStat("declare a volume", "ok");
+  renderStatusPanels(); drawBuilds();
+  buildTransfer(); buildRecipe();
+  startShow(false);
+})();
+</script>
+</body>
+</html>

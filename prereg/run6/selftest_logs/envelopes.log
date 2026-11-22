@@ -1,8 +1,0 @@
-[1] split axis follows label composition
-  [PASS] axis z (L1 0.000)
-[2] a stationary field has a small E_split whose CI covers 0-ish values
-  [PASS] E_split {'sd': 0.002, 'low': 0.011, 'mid': 0.005, 'high': 0.0, 'axial': 0.001}
-         95% CI {'sd': [0.0, 0.004], 'low': [0.003, 0.124], 'mid': [0.001, 0.051], 'high': [0.0, 0.007], 'axial': [0.0, 0.007]}
-[3] a field whose halves differ in amplitude by 1.5x is detected
-  [PASS] sd gap 0.583 vs log2(1.5) 0.585
-SELF-TEST PASSED
