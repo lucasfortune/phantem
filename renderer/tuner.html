@@ -1550,7 +1550,7 @@ function classesShow(fresh) {
   const lines = ["✓ class levels measured: " + names.length + " classes",
                  "✓ noise-only crop: " + (crop || "—") + (isNum(nm.sd) ? ", sd " + fmt(nm.sd, 2) : ""),
                  "✓ value range of the controls: " + fmt(vr.min, vr.dec) + " … " + fmt(vr.max, vr.dec)];
-  else if (s.kind === "session") lines.push("session " + s.volume + " " + (s.status || "") + (s.source === "session" ? ": roles from the session" : ": no roles yet"));
+  if (s.kind === "session") lines.push("session " + s.volume + " " + (s.status || "") + (s.source === "session" ? ": roles from the session" : ": no roles yet"));
   if (s.note) lines.push("⚠ " + s.note);
   if (mod === "cryoet") lines.push(s.tilt ? "tilt axis " + s.tilt.axis + (s.tilt.tilt_range ? ", range " + s.tilt.tilt_range.join(" … ") + "°" : "") + " (" + ({ table: "stored", typed: "declared", detected: "measured" }[s.tilt.source] || "stored") + ")" : "tilt axis: measured from the noise-only crop at the measured nodes");
   $("clMeas").textContent = lines.join("\n");
