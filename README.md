@@ -8,7 +8,8 @@ crop of the same acquisition.
 This repository holds the browser application that is described in the paper, with the render,
 noise, build and scoring code behind it. It holds no image data.
 
-- Paper: [link to follow]
+- Paper: [bioRxiv preprint, doi:10.64898/2026.12.15.774264](https://doi.org/10.64898/2026.12.15.774264)
+- Benchmark pairs of the paper: [Zenodo, doi:10.5281/zenodo.22084921](https://doi.org/10.5281/zenodo.22084921)
 - Licence: BSD-3-Clause
 
 ## Installation
@@ -88,4 +89,17 @@ folders.
 
 ## Citation
 
-If you use PhantEM, please cite the paper [citation to follow].
+If you use PhantEM, please cite the paper:
+
+> Fortune, L. and Kollmannsberger, P. (2026). PhantEM: benchmark pairs for denoising volumetric
+> electron microscopy. bioRxiv. https://doi.org/10.64898/2026.12.15.774264
+
+```bibtex
+@article{Fortune2026PhantEM,
+  author  = {Fortune, Lucas and Kollmannsberger, Philip},
+  title   = {{PhantEM}: benchmark pairs for denoising volumetric electron microscopy},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.64898/2026.12.15.774264}
+}
+```
